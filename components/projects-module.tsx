@@ -22,6 +22,7 @@ const blank = { name: "", description: "", category: "منصة / منتج", proj
 export default function ProjectsModule() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
+  const [projectHealth, setProjectHealth] = useState<Record<string, {total:number;done:number;open:number;overdue:number}>>({});
   const [draft, setDraft] = useState(blank);
   const [editing, setEditing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -46,11 +47,29 @@ export default function ProjectsModule() {
       return;
     }
     await fetch("/api/workspace/initialize", { method: "POST" });
-    const { data, error: queryError } = await supabase.from("projects")
-      .select("id,name,slug,description,category,metadata,status,color,created_at").is("deleted_at", null)
-      .order("created_at", { ascending: false });
-    if (queryError) setError(queryError.message);
-    else setProjects((data ?? []) as Project[]);
+    const [projectResult, taskResult] = await Promise.all([
+      supabase.from("projects").select("id,name,slug,description,category,metadata,status,color,created_at").is("deleted_at", null).order("created_at", { ascending: false }),
+      supabase.from("tasks").select("project_id,status,due_at").is("deleted_at", null),
+    ]);
+    if (projectResult.error) setError(projectResult.error.message);
+    else setProjects((projectResult.data ?? []) as Project[]);
+    if (taskResult.error) setError(taskResult.error.message);
+    else {
+      const health: Record<string, {total:number;done:number;open:number;overdue:number}> = {};
+      const now = Date.now();
+      (taskResult.data ?? []).forEach((task) => {
+        if (!task.project_id) return;
+        const entry = health[task.project_id] ?? {total:0,done:0,open:0,overdue:0};
+        entry.total += 1;
+        if (task.status === "done") entry.done += 1;
+        else {
+          entry.open += 1;
+          if (task.due_at && new Date(task.due_at).getTime() < now) entry.overdue += 1;
+        }
+        health[task.project_id] = entry;
+      });
+      setProjectHealth(health);
+    }
     setLoading(false);
   }, [router]);
 
@@ -157,6 +176,7 @@ export default function ProjectsModule() {
         <div className="project-manager-top"><div className={`project-manager-mark ${project.color ?? "violet"}`}>{project.name.slice(0, 1).toUpperCase()}</div><span className={`project-status ${project.status === "active" ? "is-active" : ""}`}>{project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف"}</span></div>
         <h3>{project.name}</h3><p>{project.description || "مفيش وصف مضاف للمشروع لسه."}</p>
         <div className="project-manager-meta"><span>{project.category ?? "عام"}</span><span>{project.metadata?.project_type === "portfolio" ? "بورتفوليو" : project.metadata?.project_type === "internal" ? "داخلي" : "بيزنس"}</span><span>أُنشئ {new Date(project.created_at).toLocaleDateString("ar-EG")}</span></div>
+        <div className="project-health"><div><span>صحة المشروع</span><strong>{projectHealth[project.id]?.overdue ? "يحتاج متابعة" : projectHealth[project.id]?.total && projectHealth[project.id]?.open === 0 ? "المهام مكتملة" : "مستقر"}</strong></div><div className="project-health-track"><i style={{width:`${projectHealth[project.id]?.total ? Math.round((projectHealth[project.id].done / projectHealth[project.id].total) * 100) : 0}%`}}/></div><small>{projectHealth[project.id]?.done ?? 0} مكتملة · {projectHealth[project.id]?.open ?? 0} مفتوحة · {projectHealth[project.id]?.overdue ?? 0} متأخرة</small></div>
         <div className="memory-card-actions"><button onClick={() => editProject(project)}><Pencil size={14}/> تعديل</button>{project.status !== "archived" && <button onClick={() => void archiveProject(project)}><Archive size={14}/> أرشفة</button>}<button className="memory-delete" onClick={async()=>{if(!window.confirm("نقل المشروع لسلة المحذوفات؟"))return;const {error}=await createClient().from("projects").update({deleted_at:new Date().toISOString()}).eq("id",project.id);if(error)setError(error.message);else await loadProjects();}}><Trash2 size={14}/> حذف</button></div>
       </article>)}</div>}
     </section>

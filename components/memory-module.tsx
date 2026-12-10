@@ -100,6 +100,13 @@ export default function MemoryModule() {
       source_type: "manual",
       tags: draft.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
     };
+    if (!editing) {
+      const { data: duplicate } = await supabase.from("memory_items").select("id").eq("owner_id", user.id).eq("title", payload.title).is("deleted_at", null).limit(1).maybeSingle();
+      if (duplicate && !window.confirm("فيه معلومة بنفس العنوان محفوظة بالفعل. تحب تضيف نسخة تانية؟")) {
+        setSaving(false);
+        return;
+      }
+    }
     const result = editing
       ? await supabase.from("memory_items").update(payload).eq("id", editing)
       : await supabase.from("memory_items").insert(payload);
@@ -150,6 +157,7 @@ export default function MemoryModule() {
         <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="تصفية حسب التصنيف">
           <option value="all">كل التصنيفات</option>
           {categories.map((itemCategory) => <option key={itemCategory} value={itemCategory}>{itemCategory}</option>)}
+          {!categories.includes("decision") && <option value="decision">سجل القرارات</option>}
         </select>
         <span className="memory-count">{items.length} معلومة</span>
       </div>
