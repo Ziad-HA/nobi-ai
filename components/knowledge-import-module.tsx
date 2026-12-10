@@ -33,11 +33,11 @@ async function importChatGPTZip(file: File, projectId: string) {
     const messages = Object.values(conversation.mapping ?? {}).flatMap((node) => {
       const message = node?.message;
       if (!message || !["user", "assistant"].includes(message.author?.role ?? "")) return [];
-      const text = (message.content?.parts ?? []).filter((part): part is string => typeof part === "string").join("\\n") || message.content?.text || "";
+      const text = (message.content?.parts ?? []).filter((part): part is string => typeof part === "string").join("\n") || message.content?.text || "";
       return text.trim() ? [{ role: message.author?.role ?? "assistant", text: text.trim(), time: message.create_time ?? 0 }] : [];
     }).sort((a, b) => a.time - b.time);
     if (!messages.length) return;
-    const content = messages.map((message) => `${message.role === "user" ? "المستخدم" : "ChatGPT"}: ${message.text}`).join("\\n\\n");
+    const content = messages.map((message) => `${message.role === "user" ? "المستخدم" : "ChatGPT"}: ${message.text}`).join("\n\n");
     for (let offset = 0, chunk = 0; offset < content.length; offset += 16000, chunk++) {
       const part = content.slice(offset, offset + 16000);
       rows.push({ owner_id: user.id, project_id: projectId || null, title: `${(conversation.title || `محادثة ${conversationIndex + 1}`).slice(0, 150)}${content.length > 16000 ? ` — جزء ${chunk + 1}` : ""}`, content_text: part, source_type: "chatgpt_export", source_name: file.name, content_hash: "", metadata: { conversation_id: conversation.id ?? null, message_count: messages.length, chunk_index: chunk + 1 } });
@@ -60,7 +60,8 @@ async function importChatGPTZip(file: File, projectId: string) {
   }
   return { imported: fresh.length, skipped: rows.length - fresh.length };
 }
-\nexport default function KnowledgeImportModule() {
+
+export default function KnowledgeImportModule() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [documents, setDocuments] = useState<DocumentRow[]>([]);
