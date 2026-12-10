@@ -23,7 +23,6 @@ export default function MemoryModule() {
   const router = useRouter();
   const [items, setItems] = useState<MemoryItem[]>([]);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
-  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [draft, setDraft] = useState(emptyDraft);
   const [editing, setEditing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
