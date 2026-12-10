@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
@@ -30,7 +31,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   ]},
 ];
 
-function BrainIcon(props: React.ComponentProps<typeof Bot>) {
+function BrainIcon(props: ComponentProps<typeof Bot>) {
   return <Bot {...props} />;
 }
 
