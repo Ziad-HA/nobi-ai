@@ -36,7 +36,7 @@ const projects = [
   { name: "Da3wety", category: "منصة دعوات إلكترونية", status: "نشط", color: "rose", initials: "D" },
   { name: "Albeen", category: "تجربة كروت ومناسبات", status: "نشط", color: "violet", initials: "A" },
   { name: "STREET", category: "متجر إلكتروني", status: "قيد التطوير", color: "amber", initials: "S" },
-  { name: "UNSEEN", category: "تجربة سيارات فاخرة", status: "قيد التطوير", color: "blue", initials: "U" },
+  { name: "UNSEEN", category: "براند ملابس ومتجر أزياء", status: "قيد التطوير", color: "blue", initials: "U" },
 ];
 
 const integrations = [
