@@ -1,20 +1,25 @@
-# NOBI AI — Personal AI Command Center
+# NOBI — Indie Hacker Workspace
 
-NOBI AI is a personal operating system for managing projects, content, customer conversations, and development workflows from one place.
+NOBI is a private workspace and source of truth for an independent builder. It stores projects, tasks, decisions, and imported knowledge. It is not an AI chatbot and does not call a hosted language model.
 
-## Current foundation
-- Arabic-first, RTL dashboard with responsive navigation.
-- Overview cards for projects, content pipeline, tasks, and connected services.
-- Clear integration states: services are not marked connected until OAuth/API setup is completed.
-- Starter architecture prepared for a future Memory Core, AI orchestration, video workflow, social publishing, GitHub, and Vercel modules.
+## Project types
 
-## Stack
-- Next.js App Router
-- React + TypeScript
-- Plain CSS design system (keeps the first version lightweight)
-- Lucide icons
+- **Business:** Da3wety and Albeen — the two active ventures.
+- **Portfolio:** STREET and UNSEEN — showcase projects, not operating businesses.
+- **Internal:** NOBI — the personal workspace itself.
+
+Project type is stored in the existing `projects.metadata` JSONB field as `project_type`, so this classification does not require a database migration. Memory items and knowledge documents remain linked through `project_id`, allowing the workspace to keep business and portfolio context separate.
+
+## Architecture
+
+- Next.js App Router, React, and TypeScript.
+- Supabase Auth and Postgres with row-level security.
+- Memory items, project-linked knowledge documents, tasks, and project metadata.
+- No Gemini, Groq, or OpenAI API key is required or used by the application.
+- ChatGPT is the external assistant the owner uses separately. A future MCP endpoint may expose carefully scoped workspace tools if the user's ChatGPT plan supports custom MCP apps.
 
 ## Run locally
+
 ```bash
 npm install
 npm run dev
@@ -22,15 +27,18 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Important
-This is the initial UI foundation, not a fully connected automation agent yet. Social publishing, inbox access, persistent memory, AI generation, and repository actions require their respective official APIs, credentials, permissions, and server-side implementation. Never place API secrets in client-side code.
+## Safety and privacy
 
-## Roadmap
-1. Foundation dashboard and project workspace
-2. Secure authentication and persistent Memory Core
-3. ChatGPT export importer and project knowledge base
-4. AI orchestrator and Egyptian-market research workflows
-5. Video production pipeline
-6. Instagram/TikTok integrations and approval center
-7. Customer inbox, GitHub/Vercel tools, and portfolio builder
-8. Audit logs, backups, quotas, and safety controls
+- Keep Supabase secret/service-role keys server-side only.
+- Keep row-level security enabled for all user data.
+- Add read-only tools before write tools if an external integration is introduced.
+- Require explicit confirmation for destructive or consequential writes.
+- Never claim access to ChatGPT conversations unless the owner explicitly imports an export.
+
+## Current direction
+
+1. Keep Da3wety and Albeen as the only business ventures.
+2. Keep STREET and UNSEEN in a separate portfolio category.
+3. Treat NOBI as an internal workspace, not a customer-facing business.
+4. Maintain memory and imported knowledge with project links.
+5. Evaluate MCP only when the user's ChatGPT plan can connect a custom server without adding cost.
