@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Archive, Brain, Pencil, Pin, Plus, Search, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 type MemoryItem = {
   id: string;
@@ -33,6 +33,11 @@ export default function MemoryModule() {
   const loadMemories = useCallback(async () => {
     setLoading(true);
     setError("");
+    if (!isSupabaseConfigured()) {
+      setError("لسه بيانات ربط Supabase مش متضافة. أضف متغيرات البيئة أولًا.");
+      setLoading(false);
+      return;
+    }
     const supabase = createClient();
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) {
