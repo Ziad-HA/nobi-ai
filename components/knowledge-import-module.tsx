@@ -6,7 +6,7 @@ import JSZip from "jszip";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-type Project = { id: string; name: string };
+type Project = { id: string; name: string; projectType: "business" | "portfolio" | "internal" };
 type DocumentRow = { id: string; title: string; source_name: string | null; source_type: string; created_at: string; project_id: string | null };
 
 
@@ -77,11 +77,11 @@ export default function KnowledgeImportModule() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.replace("/login?next=/"); return; }
     const [p, d] = await Promise.all([
-      supabase.from("projects").select("id,name").neq("status", "archived").order("name"),
+      supabase.from("projects").select("id,name,metadata").neq("status", "archived").order("name"),
       supabase.from("knowledge_documents").select("id,title,source_name,source_type,created_at,project_id").order("created_at", { ascending: false }).limit(100),
     ]);
     if (p.error) setError(p.error.message);
-    else setProjects(p.data ?? []);
+    else setProjects((p.data ?? []).map((project) => ({ id: project.id, name: project.name, projectType: project.metadata?.project_type === "portfolio" ? "portfolio" : project.metadata?.project_type === "internal" ? "internal" : "business" })));
     if (d.error) setError(d.error.message);
     else setDocuments((d.data ?? []) as DocumentRow[]);
     setLoading(false);
@@ -128,10 +128,10 @@ export default function KnowledgeImportModule() {
   const visible = documents.filter((doc) => `${doc.title} ${doc.source_name ?? ""}`.toLowerCase().includes(query.toLowerCase()));
 
   return <section className="memory-module">
-    <div className="memory-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> KNOWLEDGE / IMPORT</div><h1>استيراد المعرفة</h1><p>أضف تصدير ChatGPT أو ملفاتك عشان NOBI يقدر يرجع لها في المحادثات.</p></div><div className="assistant-status"><i/> {documents.length} مستند</div></div>
+    <div className="memory-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> KNOWLEDGE / IMPORT</div><h1>استيراد المعرفة</h1><p>أضف تصدير ChatGPT أو ملفاتك للأرشفة والبحث، واربط كل ملف بالبيزنس أو المشروع الصحيح.</p></div><div className="assistant-status"><i/> {documents.length} مستند</div></div>
     <div className="import-panel">
       <div className="import-icon"><UploadCloud size={24}/></div><h2>أضف ملفاتك إلى ذاكرة NOBI</h2><p>يدعم تصدير ChatGPT بصيغة ZIP أو JSON، بالإضافة إلى TXT وMarkdown وCSV وPDF وWord وExcel.</p>
-      <label className="import-project-label">اربط الملفات بمشروع (اختياري)<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+      <label className="import-project-label">اربط الملفات بمشروع (اختياري)<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name} — {project.projectType === "business" ? "بيزنس" : project.projectType === "portfolio" ? "بورتفوليو" : "داخلي"}</option>)}</select></label>
       <label className="import-file-button"><input type="file" accept=".zip,.json,.txt,.md,.csv,.pdf,.docx,.xlsx" onChange={upload} disabled={uploading}/>{uploading ? <><LoaderCircle size={17} className="spin"/> جارٍ قراءة الملف وحفظه...</> : <><FileArchive size={17}/> اختر ملفًا للاستيراد</>}</label>
       <small>ملف ZIP يُقرأ داخل المتصفح دون حد رفع الخادم؛ باقي الملفات حتى 4 ميجابايت. يمكنك حذف المستندات لاحقًا.</small>
     </div>
