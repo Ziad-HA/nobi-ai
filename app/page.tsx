@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { LucideIcon } from "lucide-react";
 import AuthStatus from "@/components/auth-status";
 import MemoryModule from "@/components/memory-module";
@@ -66,6 +67,29 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [showNotice, setShowNotice] = useState(true);
+  const [workspaceProjects, setWorkspaceProjects] = useState<DashboardProject[]>([]);
+  const [openTasks, setOpenTasks] = useState(0);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) { setDashboardLoading(false); return; }
+    let cancelled = false;
+    async function loadDashboard() {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { if (!cancelled) setDashboardLoading(false); return; }
+      const [projectResult, taskResult] = await Promise.all([
+        supabase.from("projects").select("name,category,status,color").order("created_at", { ascending: false }),
+        supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "done"),
+      ]);
+      if (cancelled) return;
+      if (!projectResult.error) setWorkspaceProjects((projectResult.data ?? []).map((project) => ({ name: project.name, category: project.category ?? "مشروع", status: project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف", color: project.color ?? "violet", initials: project.name.slice(0, 1).toUpperCase() })));
+      if (!taskResult.error) setOpenTasks(taskResult.count ?? 0);
+      setDashboardLoading(false);
+    }
+    void loadDashboard();
+    return () => { cancelled = true; };
+  }, []);
 
   const activeLabel = navGroups.flatMap((group) => group.items).find((item) => item.key === active)?.label ?? "نظرة عامة";
 
@@ -130,8 +154,8 @@ export default function Home() {
 
             <div className="section-heading"><div><h2>نظرة عامة</h2><p>ملخص سريع لحالة مساحة العمل</p></div><span className="date-chip"><Activity size={14}/> مباشر</span></div>
             <div className="stats-grid">
-              <StatCard icon={BriefcaseBusiness} label="المشاريع" value="04" note="مشاريع في مساحة العمل" tone="purple"/>
-              <StatCard icon={Workflow} label="المهام المفتوحة" value="00" note="جاهز لتنظيم أولوياتك" tone="blue"/>
+              <StatCard icon={BriefcaseBusiness} label="المشاريع" value={dashboardLoading ? "—" : String(workspaceProjects.length).padStart(2, "0")} note="مشاريع في مساحة العمل" tone="purple"/>
+              <StatCard icon={Workflow} label="المهام المفتوحة" value={dashboardLoading ? "—" : String(openTasks).padStart(2, "0")} note="المهام غير المكتملة" tone="blue"/>
               <StatCard icon={Video} label="الفيديوهات" value="00" note="في قائمة الإنتاج" tone="pink"/>
               <StatCard icon={Users} label="العملاء المحتملين" value="00" note="اربط صندوق العملاء للبدء" tone="orange"/>
             </div>
@@ -139,7 +163,7 @@ export default function Home() {
             <div className="content-grid">
               <section className="panel projects-panel">
                 <div className="panel-heading"><div><h3>مشاريعك</h3><p>مساحات العمل اللي هتديرها من هنا</p></div><button className="text-button" onClick={() => setActive("projects")}>كل المشاريع <ArrowUpLeft size={15}/></button></div>
-                <div className="project-list">{projects.filter((project) => !query || (project.name + project.category).toLowerCase().includes(query.toLowerCase())).map((project) => <div className="project-item" key={project.name}>
+                <div className="project-list">{workspaceProjects.filter((project) => !query || (project.name + project.category).toLowerCase().includes(query.toLowerCase())).map((project) => <div className="project-item" key={project.name}>
                   <div className={`project-logo ${project.color}`}>{project.initials}</div><div className="project-info"><strong>{project.name}</strong><span>{project.category}</span></div><span className={`project-status ${project.status === "نشط" ? "is-active" : ""}`}>{project.status}</span><ChevronLeft size={16} className="muted-icon"/>
                 </div>)}</div>
               </section>
