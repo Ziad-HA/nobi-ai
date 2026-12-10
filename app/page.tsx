@@ -10,11 +10,13 @@ import TasksModule from "@/components/tasks-module";
 import KnowledgeImportModule from "@/components/knowledge-import-module";
 import SettingsModule from "@/components/settings-module";
 import WorkspaceTools from "@/components/workspace-tools";
+import BusinessSuite from "@/components/business-suite";
 import {
   ArrowUpLeft, Brain, BriefcaseBusiness, Check,
   ChevronLeft, CircleHelp, Code2, Command, FileText, Github,
   LayoutDashboard, Menu, Plus, Search, Settings2, Sparkles,
-  Workflow, X, Zap, Cloud
+  Workflow, X, Zap, Cloud, Instagram, CalendarDays, Clapperboard,
+  BarChart3, Users, Wallet, Target, Lightbulb, FileBarChart
 } from "lucide-react";
 
 type NavItem = { label: string; icon: LucideIcon; key: string };
@@ -33,6 +35,21 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     { label: "الرئيسية", icon: LayoutDashboard, key: "overview" },
     { label: "المشاريع", icon: BriefcaseBusiness, key: "projects" },
     { label: "المهام", icon: Check, key: "tasks" },
+  ]},
+  { title: "التسويق والنمو", items: [
+    { label: "حسابات التواصل", icon: Instagram, key: "social" },
+    { label: "تحليل النتائج", icon: BarChart3, key: "analytics" },
+    { label: "تقويم المحتوى", icon: CalendarDays, key: "calendar" },
+    { label: "Content Studio", icon: Clapperboard, key: "studio" },
+  ]},
+  { title: "إدارة البيزنس", items: [
+    { label: "العملاء المحتملون", icon: Users, key: "crm" },
+    { label: "الإيرادات والمصروفات", icon: Wallet, key: "finance" },
+    { label: "الأهداف", icon: Target, key: "goals" },
+  ]},
+  { title: "الذكاء والتقارير", items: [
+    { label: "NOBI Intelligence", icon: Lightbulb, key: "intelligence" },
+    { label: "التقارير", icon: FileBarChart, key: "reports" },
   ]},
   { title: "المعرفة", items: [
     { label: "الذاكرة", icon: Brain, key: "memory" },
@@ -166,6 +183,7 @@ export default function Home() {
             : active === "settings" ? <SettingsModule />
             : active === "memory" ? <MemoryModule />
             : active === "developer" ? <DeveloperModule />
+            : ["social","analytics","calendar","studio","crm","finance","goals","intelligence","reports"].includes(active) ? <BusinessSuite section={active as "social" | "analytics" | "calendar" | "studio" | "crm" | "finance" | "goals" | "intelligence" | "reports"} />
             : <>
               <section className="hero-panel">
                 <div className="hero-copy">
