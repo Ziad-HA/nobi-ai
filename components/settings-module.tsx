@@ -24,7 +24,7 @@ export default function SettingsModule() {
     }).catch((err) => setError(err instanceof Error ? err.message : "تعذر الاتصال."));
   }, []);
   return <section className="memory-module">
-    <div className="memory-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> SYSTEM / SETTINGS</div><h1>إعدادات NOBI</h1><p>حالة الخدمات ومفاتيح الربط. المفاتيح لا تظهر داخل الواجهة ولا يتم حفظها في المتصفح.</p></div><div className="assistant-status"><ShieldCheck size={14}/> إعداد آمن</div></div>
+    <div className="memory-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> SYSTEM / SETTINGS</div><h1>إعدادات NOBI</h1><p>حالة الخدمات والاتصالات الخارجية. NOBI لا يحتاج مفاتيح لنموذج ذكاء اصطناعي داخلي.</p></div><div className="assistant-status"><ShieldCheck size={14}/> إعداد آمن</div></div>
     <div className="settings-core-grid"><article><Database size={20}/><strong>Supabase</strong><span>{status?.supabase ? "إعدادات قاعدة البيانات موجودة" : "بيانات الاتصال غير مكتملة"}</span><small>{status?.supabase ? "تسجيل الدخول والذاكرة والمشاريع" : "راجع متغيرات NEXT_PUBLIC_SUPABASE_*"}</small></article><article><ShieldCheck size={20}/><strong>المساعد الخارجي</strong><span>ChatGPT هو واجهة المساعدة الأساسية</span><small>لا نحتاج Gemini أو Groq أو OpenAI API داخل NOBI.</small></article></div>
     <div className="section-heading settings-section-title"><div><h2>الاتصالات الخارجية</h2><p>NOBI يحفظ البيانات وينفّذ وظائف مساحة العمل. المساعدة والتحليل هتطلبهم من ChatGPT خارج الموقع؛ اتصال MCP المخصص يتوقف على دعم حساب ChatGPT.</p></div></div>
     {error && <div className="memory-error">{error}</div>}
