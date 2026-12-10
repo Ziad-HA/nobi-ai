@@ -7,7 +7,7 @@ const starterProjects = [
   { name: "Da3wety", slug: "da3wety", description: "منصة دعوات زفاف إلكترونية لإنشاء الدعوات وتخصيصها ومشاركتها مع الضيوف.", category: "منصة SaaS / دعوات إلكترونية", status: "active", color: "rose" },
   { name: "Albeen", slug: "albeen", description: "تجربة كروت رقمية ودعوات تفاعلية للمناسبات والرسائل الشخصية.", category: "كروت رقمية ومناسبات", status: "active", color: "violet" },
   { name: "STREET", slug: "street", description: "مشروع متجر إلكتروني لمنتجات الأزياء والملابس.", category: "E-commerce", status: "paused", color: "amber" },
-  { name: "UNSEEN", slug: "unseen", description: "مفهوم رقمي فاخر للسيارات الخارقة وتجارب عرض ثلاثية الأبعاد.", category: "Luxury automotive concept", status: "paused", color: "blue" },
+  { name: "UNSEEN", slug: "unseen", description: "مفهوم رقمي فاخر للسيارات الخارقة وتجارب عرض ثلاثية الأبعاد.", category: "Luxury automotive concept", status: "active", color: "blue" },
   { name: "NOBI AI", slug: "nobi-ai", description: "مساعد شخصي لإدارة المشاريع والمهام والذاكرة واستيراد المعرفة.", category: "AI / Productivity", status: "active", color: "violet" },
 ];
 

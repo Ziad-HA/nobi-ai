@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 type NavItem = { label: string; icon: LucideIcon; key: string };
+type DashboardProject = { name: string; category: string; status: string; color: string; initials: string };
 
 const navGroups: { title: string; items: NavItem[] }[] = [
   { title: "مساحة العمل", items: [
@@ -42,12 +43,6 @@ const navGroups: { title: string; items: NavItem[] }[] = [
 ];
 
 
-const projects = [
-  { name: "Da3wety", category: "منصة دعوات إلكترونية", status: "نشط", color: "rose", initials: "D" },
-  { name: "Albeen", category: "تجربة كروت ومناسبات", status: "نشط", color: "violet", initials: "A" },
-  { name: "STREET", category: "متجر إلكتروني", status: "قيد التطوير", color: "amber", initials: "S" },
-  { name: "UNSEEN", category: "تجربة سيارات فائقة الفخامة", status: "قيد التطوير", color: "blue", initials: "U" },
-];
 
 const integrations = [
   { name: "GitHub", detail: "المستودعات والكود", icon: Github },
@@ -166,7 +161,7 @@ export default function Home() {
                 <div className="panel-heading"><div><h3>مشاريعك</h3><p>مساحات العمل اللي هتديرها من هنا</p></div><button className="text-button" onClick={() => setActive("projects")}>كل المشاريع <ArrowUpLeft size={15}/></button></div>
                 <div className="project-list">{workspaceProjects.filter((project) => !query || (project.name + project.category).toLowerCase().includes(query.toLowerCase())).map((project) => <div className="project-item" key={project.name}>
                   <div className={`project-logo ${project.color}`}>{project.initials}</div><div className="project-info"><strong>{project.name}</strong><span>{project.category}</span></div><span className={`project-status ${project.status === "نشط" ? "is-active" : ""}`}>{project.status}</span><ChevronLeft size={16} className="muted-icon"/>
-                </div>)}</div>
+                </div>)}{workspaceProjects.length === 0 && <div className="project-list-empty">{dashboardLoading ? "جارٍ تحميل المشاريع..." : "لسه مفيش مشاريع محفوظة. أضف أول مشروع من صفحة المشاريع."}</div>}</div>
               </section>
 
               <section className="panel activity-panel">
