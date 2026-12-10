@@ -152,7 +152,7 @@ export default function Home() {
               <div className="focus-card"><div className="focus-orb"><Sparkles size={23}/></div><div><span className="focus-label">الخطوة التالية</span><h3>نبني ذاكرة NOBI الذكية</h3><p>نجمع معلومات مشاريعك وقراراتك في مكان واحد، مع مصدر وتاريخ لكل معلومة.</p><button className="light-button" onClick={() => setActive("memory")}>افتح مركز الذاكرة <ArrowDownLeft size={15}/></button></div></div>
               <div className="mini-card"><div className="mini-icon"><Zap size={19}/></div><div><strong>وضع التنفيذ</strong><p>موافقة منك قبل النشر أو التغييرات المهمة.</p><span className="mode-pill"><span/> Hybrid mode</span></div></div>
             </section>
-          </> : <ModulePlaceholder active={active} label={activeLabel} onBack={() => setActive("overview")}/>}
+          </> : active === "memory" ? <MemoryModule /> : <ModulePlaceholder active={active} label={activeLabel} onBack={() => setActive("overview")}/>}
           <footer className="footer"><span>© 2026 NOBI AI</span><span>مصمم لإدارة شغلك بذكاء <Sparkles size={13}/></span><span>الإصدار 0.1.0</span></footer>
         </div>
       </section>
