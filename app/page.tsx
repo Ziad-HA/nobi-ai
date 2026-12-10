@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
+import AuthStatus from "@/components/auth-status";
+import MemoryModule from "@/components/memory-module";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
@@ -103,6 +105,7 @@ export default function Home() {
             <div className="breadcrumb">NOBI AI <ChevronLeft size={14}/> <span>{activeLabel}</span></div>
           </div>
           <div className="topbar-actions">
+            <AuthStatus />
             <label className="search-box"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث في مساحة العمل..." /></label>
             <button className="icon-button notification-button" aria-label="الإشعارات"><Bell size={18}/><i/></button>
             <div className="top-avatar">N</div>
