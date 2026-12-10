@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import JSZip from "jszip";
 import mammoth from "mammoth";
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 import { PDFParse } from "pdf-parse";
 import { createClient } from "@/lib/supabase/server";
 
@@ -92,16 +92,10 @@ export async function POST(request: Request) {
       const parsed = await mammoth.extractRawText({ buffer });
       docs = [{ title: fileName, content: parsed.value }];
     } else if (ext === "xlsx") {
-      const workbook = new ExcelJS.Workbook();
-      const excelData = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
-      await workbook.xlsx.load(excelData);
-      docs = workbook.worksheets.map((sheet) => {
-        const lines: string[] = [];
-        sheet.eachRow({ includeEmpty: true }, (row) => {
-          const values = (row.values as unknown as unknown[]).slice(1).map((value) => value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value));
-          lines.push(values.join(" | "));
-        });
-        return { title: `${fileName} — ${sheet.name}`, content: lines.join("\n") };
+      const workbook = XLSX.read(buffer, { type: "buffer" });
+      docs = workbook.SheetNames.map((name) => {
+        const sheet = workbook.Sheets[name];
+        return { title: `${fileName} — ${name}`, content: sheet ? XLSX.utils.sheet_to_csv(sheet) : "" };
       });
     } else {
       const text = buffer.toString("utf8");
