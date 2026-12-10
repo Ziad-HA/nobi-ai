@@ -11,7 +11,7 @@ import KnowledgeImportModule from "@/components/knowledge-import-module";
 import SettingsModule from "@/components/settings-module";
 import WorkspaceTools from "@/components/workspace-tools";
 import {
-  ArrowDownLeft, ArrowUpLeft, Brain, BriefcaseBusiness, Check,
+  ArrowUpLeft, Brain, BriefcaseBusiness, Check,
   ChevronLeft, CircleHelp, Code2, Command, FileText, Github,
   LayoutDashboard, Menu, Plus, Search, Settings2, Sparkles,
   Workflow, X, Zap, Cloud
