@@ -1,16 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { LucideIcon } from "lucide-react";
+import AuthStatus from "@/components/auth-status";
+import MemoryModule from "@/components/memory-module";
+import ProjectsModule from "@/components/projects-module";
+import TasksModule from "@/components/tasks-module";
+import AssistantModule from "@/components/assistant-module";
+import KnowledgeImportModule from "@/components/knowledge-import-module";
+import SettingsModule from "@/components/settings-module";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
-  Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
+  Check, ChevronLeft, CircleHelp, Code2, Command, FileText,
   Film, Gauge, Github, Globe2, LayoutDashboard, Menu, MessageCircle,
   Plus, Search, Settings2, ShieldCheck, Sparkles, Target, Users,
   Video, Workflow, X, Zap
 } from "lucide-react";
 
 type NavItem = { label: string; icon: LucideIcon; key: string };
+type DashboardProject = { name: string; category: string; status: string; color: string; initials: string };
 
 const navGroups: { title: string; items: NavItem[] }[] = [
   { title: "مساحة العمل", items: [
@@ -20,6 +29,8 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   ]},
   { title: "الذكاء والمحتوى", items: [
     { label: "الذاكرة الذكية", icon: Brain, key: "memory" },
+    { label: "المساعد الذكي", icon: Bot, key: "assistant" },
+    { label: "استيراد المعرفة", icon: FileText, key: "import" },
     { label: "مصنع الفيديو", icon: Film, key: "video" },
     { label: "إدارة السوشيال", icon: Globe2, key: "social" },
     { label: "صندوق العملاء", icon: MessageCircle, key: "inbox" },
@@ -32,12 +43,6 @@ const navGroups: { title: string; items: NavItem[] }[] = [
 ];
 
 
-const projects = [
-  { name: "Da3wety", category: "منصة دعوات إلكترونية", status: "نشط", color: "rose", initials: "D" },
-  { name: "Albeen", category: "تجربة كروت ومناسبات", status: "نشط", color: "violet", initials: "A" },
-  { name: "STREET", category: "متجر إلكتروني", status: "قيد التطوير", color: "amber", initials: "S" },
-  { name: "UNSEEN", category: "براند ملابس ومتجر أزياء", status: "قيد التطوير", color: "blue", initials: "U" },
-];
 
 const integrations = [
   { name: "GitHub", detail: "المستودعات والكود", icon: Github },
@@ -57,6 +62,30 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [showNotice, setShowNotice] = useState(true);
+  const [workspaceProjects, setWorkspaceProjects] = useState<DashboardProject[]>([]);
+  const [openTasks, setOpenTasks] = useState(0);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) { setDashboardLoading(false); return; }
+    let cancelled = false;
+    async function loadDashboard() {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { if (!cancelled) setDashboardLoading(false); return; }
+      await fetch("/api/workspace/initialize", { method: "POST" });
+      const [projectResult, taskResult] = await Promise.all([
+        supabase.from("projects").select("name,category,status,color").order("created_at", { ascending: false }),
+        supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "done"),
+      ]);
+      if (cancelled) return;
+      if (!projectResult.error) setWorkspaceProjects((projectResult.data ?? []).map((project) => ({ name: project.name, category: project.category ?? "مشروع", status: project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف", color: project.color ?? "violet", initials: project.name.slice(0, 1).toUpperCase() })));
+      if (!taskResult.error) setOpenTasks(taskResult.count ?? 0);
+      setDashboardLoading(false);
+    }
+    void loadDashboard();
+    return () => { cancelled = true; };
+  }, []);
 
   const activeLabel = navGroups.flatMap((group) => group.items).find((item) => item.key === active)?.label ?? "نظرة عامة";
 
@@ -103,6 +132,7 @@ export default function Home() {
             <div className="breadcrumb">NOBI AI <ChevronLeft size={14}/> <span>{activeLabel}</span></div>
           </div>
           <div className="topbar-actions">
+            <AuthStatus />
             <label className="search-box"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث في مساحة العمل..." /></label>
             <button className="icon-button notification-button" aria-label="الإشعارات"><Bell size={18}/><i/></button>
             <div className="top-avatar">N</div>
@@ -110,7 +140,7 @@ export default function Home() {
         </header>
 
         <div className="page-content">
-          {active === "overview" ? <>
+          {active === "projects" ? <ProjectsModule /> : active === "tasks" ? <TasksModule /> : active === "assistant" ? <AssistantModule /> : active === "import" ? <KnowledgeImportModule /> : active === "settings" ? <SettingsModule /> : active === "overview" ? <>
             <section className="welcome-row">
               <div><div className="eyebrow"><span className="eyebrow-line"/> مساحة تحكمك الشخصية</div><h1>صباح الإبداع، <span>نوبي.</span></h1><p>كل مشاريعك ومحتواك وشغلك… في مكان واحد.</p></div>
               <button className="primary-button" onClick={() => setActive("tasks")}><Plus size={17}/> مهمة جديدة</button>
@@ -120,8 +150,8 @@ export default function Home() {
 
             <div className="section-heading"><div><h2>نظرة عامة</h2><p>ملخص سريع لحالة مساحة العمل</p></div><span className="date-chip"><Activity size={14}/> مباشر</span></div>
             <div className="stats-grid">
-              <StatCard icon={BriefcaseBusiness} label="المشاريع" value="04" note="مشاريع في مساحة العمل" tone="purple"/>
-              <StatCard icon={Workflow} label="المهام المفتوحة" value="00" note="جاهز لتنظيم أولوياتك" tone="blue"/>
+              <StatCard icon={BriefcaseBusiness} label="المشاريع" value={dashboardLoading ? "—" : String(workspaceProjects.length).padStart(2, "0")} note="مشاريع في مساحة العمل" tone="purple"/>
+              <StatCard icon={Workflow} label="المهام المفتوحة" value={dashboardLoading ? "—" : String(openTasks).padStart(2, "0")} note="المهام غير المكتملة" tone="blue"/>
               <StatCard icon={Video} label="الفيديوهات" value="00" note="في قائمة الإنتاج" tone="pink"/>
               <StatCard icon={Users} label="العملاء المحتملين" value="00" note="اربط صندوق العملاء للبدء" tone="orange"/>
             </div>
@@ -129,9 +159,9 @@ export default function Home() {
             <div className="content-grid">
               <section className="panel projects-panel">
                 <div className="panel-heading"><div><h3>مشاريعك</h3><p>مساحات العمل اللي هتديرها من هنا</p></div><button className="text-button" onClick={() => setActive("projects")}>كل المشاريع <ArrowUpLeft size={15}/></button></div>
-                <div className="project-list">{projects.filter((project) => !query || (project.name + project.category).toLowerCase().includes(query.toLowerCase())).map((project) => <div className="project-item" key={project.name}>
+                <div className="project-list">{workspaceProjects.filter((project) => !query || (project.name + project.category).toLowerCase().includes(query.toLowerCase())).map((project) => <div className="project-item" key={project.name}>
                   <div className={`project-logo ${project.color}`}>{project.initials}</div><div className="project-info"><strong>{project.name}</strong><span>{project.category}</span></div><span className={`project-status ${project.status === "نشط" ? "is-active" : ""}`}>{project.status}</span><ChevronLeft size={16} className="muted-icon"/>
-                </div>)}</div>
+                </div>)}{workspaceProjects.length === 0 && <div className="project-list-empty">{dashboardLoading ? "جارٍ تحميل المشاريع..." : "لسه مفيش مشاريع محفوظة. أضف أول مشروع من صفحة المشاريع."}</div>}</div>
               </section>
 
               <section className="panel activity-panel">
@@ -149,7 +179,7 @@ export default function Home() {
               <div className="focus-card"><div className="focus-orb"><Sparkles size={23}/></div><div><span className="focus-label">الخطوة التالية</span><h3>نبني ذاكرة NOBI الذكية</h3><p>نجمع معلومات مشاريعك وقراراتك في مكان واحد، مع مصدر وتاريخ لكل معلومة.</p><button className="light-button" onClick={() => setActive("memory")}>افتح مركز الذاكرة <ArrowDownLeft size={15}/></button></div></div>
               <div className="mini-card"><div className="mini-icon"><Zap size={19}/></div><div><strong>وضع التنفيذ</strong><p>موافقة منك قبل النشر أو التغييرات المهمة.</p><span className="mode-pill"><span/> Hybrid mode</span></div></div>
             </section>
-          </> : <ModulePlaceholder active={active} label={activeLabel} onBack={() => setActive("overview")}/>}
+          </> : active === "memory" ? <MemoryModule /> : <ModulePlaceholder active={active} label={activeLabel} onBack={() => setActive("overview")}/>}
           <footer className="footer"><span>© 2026 NOBI AI</span><span>مصمم لإدارة شغلك بذكاء <Sparkles size={13}/></span><span>الإصدار 0.1.0</span></footer>
         </div>
       </section>
