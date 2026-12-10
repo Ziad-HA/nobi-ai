@@ -104,7 +104,8 @@ export async function POST(request: Request) {
       const { data } = await supabase.from("knowledge_documents").select("content_hash").eq("owner_id", user.id).in("content_hash", hashes.slice(i, i + 100));
       (data ?? []).forEach((row) => { if (row.content_hash) existing.add(row.content_hash); });
     }
-    const fresh = rows.filter((row) => !existing.has(row.content_hash)).map((row) => ({ ...row, owner_id: user.id }));
+    const seen = new Set<string>();
+    const fresh = rows.filter((row) => !existing.has(row.content_hash) && !seen.has(row.content_hash) && (seen.add(row.content_hash), true)).map((row) => ({ ...row, owner_id: user.id }));
     for (let i = 0; i < fresh.length; i += 50) {
       const { error } = await supabase.from("knowledge_documents").insert(fresh.slice(i, i + 50));
       if (error) throw error;
