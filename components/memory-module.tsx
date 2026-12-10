@@ -53,7 +53,7 @@ export default function MemoryModule() {
     if (queryError) setError(queryError.message);
     else setItems((data ?? []) as MemoryItem[]);
     setLoading(false);
-  }, [router, supabase]);
+  }, [router]);
 
   useEffect(() => { void loadMemories(); }, [loadMemories]);
 
