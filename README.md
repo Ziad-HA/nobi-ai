@@ -10,6 +10,8 @@ NOBI is a small, private workspace for one independent builder. It keeps busines
 - **Memory:** save project-linked notes and decisions.
 - **Knowledge import:** import ChatGPT exports and supported documents into your own workspace.
 - **Control center:** global search, today's tasks, activity history, recycle bin, and a downloadable JSON backup.
+- **Growth suite:** Instagram/TikTok account registry, analytics empty state, content calendar, and content idea workspace.
+- **Business operations:** project-scoped CRM, finance ledger, goals, operational insights, and JSON export.
 - **Developer shortcuts:** direct links to the NOBI GitHub repository and Vercel dashboard.
 
 ## Project types
@@ -26,6 +28,8 @@ Project type is stored in `projects.metadata.project_type`, so the classificatio
 - Supabase Auth and Postgres with row-level security.
 - Client-side project/task/memory workflows.
 - No OpenAI, Gemini, Groq, or other paid model API is required or called by the app.
+- Social account records are not OAuth connections. Instagram/TikTok publishing and analytics remain unavailable until official developer apps, scopes, review, and secure server-side OAuth/token storage are configured.
+- Operational insights are rule-based summaries of saved workspace data, not generated AI advice. Analytics never display fabricated platform metrics.
 
 ## Run locally
 
@@ -56,4 +60,4 @@ Never commit `.env.local` or expose a Supabase service-role key in browser code.
 
 ## Product direction
 
-Keep NOBI intentionally small: manage the two active businesses, keep portfolio work separate, and focus on projects, tasks, and memory. Add another module only when it removes a real recurring task.
+Keep NOBI focused on the two active businesses, keep portfolio work separate, and use project-scoped growth and operations tools. Extend platform integrations only through official APIs and explicit account authorization.
