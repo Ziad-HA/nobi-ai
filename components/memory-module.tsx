@@ -20,7 +20,6 @@ const emptyDraft = { title: "", content: "", category: "general", tags: "" };
 
 export default function MemoryModule() {
   const router = useRouter();
-  const supabase = useMemo(() => createClient(), []);
   const [items, setItems] = useState<MemoryItem[]>([]);
   const [draft, setDraft] = useState(emptyDraft);
   const [editing, setEditing] = useState<string | null>(null);
@@ -34,6 +33,7 @@ export default function MemoryModule() {
   const loadMemories = useCallback(async () => {
     setLoading(true);
     setError("");
+    const supabase = createClient();
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) {
       router.replace("/login?next=/");
@@ -75,6 +75,7 @@ export default function MemoryModule() {
     event.preventDefault();
     setSaving(true);
     setError("");
+    const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       router.replace("/login");
@@ -102,6 +103,7 @@ export default function MemoryModule() {
   }
 
   async function togglePin(item: MemoryItem) {
+    const supabase = createClient();
     const { error: updateError } = await supabase.from("memory_items").update({ is_pinned: !item.is_pinned }).eq("id", item.id);
     if (updateError) setError(updateError.message);
     else await loadMemories();
@@ -109,6 +111,7 @@ export default function MemoryModule() {
 
   async function archiveMemory(id: string) {
     if (!window.confirm("تنقل المعلومة للأرشيف؟")) return;
+    const supabase = createClient();
     const { error: updateError } = await supabase.from("memory_items").update({ archived_at: new Date().toISOString() }).eq("id", id);
     if (updateError) setError(updateError.message);
     else await loadMemories();
@@ -116,6 +119,7 @@ export default function MemoryModule() {
 
   async function deleteMemory(id: string) {
     if (!window.confirm("حذف المعلومة نهائيًا؟")) return;
+    const supabase = createClient();
     const { error: deleteError } = await supabase.from("memory_items").delete().eq("id", id);
     if (deleteError) setError(deleteError.message);
     else await loadMemories();
