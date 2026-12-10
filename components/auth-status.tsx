@@ -10,22 +10,37 @@ export default function AuthStatus() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) { setReady(true); return; }
-    if (!isSupabaseConfigured()) { setReady(true); return; }
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? null);
+    if (!isSupabaseConfigured()) {
       setReady(true);
-    });
+      return;
+    }
+
+    const supabase = createClient();
+    let mounted = true;
+
+    supabase.auth.getUser()
+      .then(({ data }) => {
+        if (!mounted) return;
+        setEmail(data.user?.email ?? null);
+        setReady(true);
+      })
+      .catch(() => {
+        if (mounted) setReady(true);
+      });
+
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
       setEmail(session?.user?.email ?? null);
       setReady(true);
     });
-    return () => listener.subscription.unsubscribe();
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   if (!ready) return <span className="auth-status-loading" aria-label="جارٍ تحميل الحساب" />;
-  if (!isSupabaseConfigured()) return <Link href="/login" className="auth-status-link"><LogIn size={15}/> إعداد الربط</Link>;
   if (!isSupabaseConfigured()) return <Link href="/login" className="auth-status-link"><LogIn size={15}/> إعداد الربط</Link>;
   if (!email) return <Link href="/login" className="auth-status-link"><LogIn size={15}/> دخول</Link>;
 
