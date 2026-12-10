@@ -7,11 +7,10 @@ import AuthStatus from "@/components/auth-status";
 import MemoryModule from "@/components/memory-module";
 import ProjectsModule from "@/components/projects-module";
 import TasksModule from "@/components/tasks-module";
-import AssistantModule from "@/components/assistant-module";
-import KnowledgeImportModule from "@/components/knowledge-import-module";
+ import KnowledgeImportModule from "@/components/knowledge-import-module";
 import SettingsModule from "@/components/settings-module";
 import {
-  Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
+  Activity, ArrowDownLeft, ArrowUpLeft, Bell, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Code2, Command, FileText,
   Film, Gauge, Github, Globe2, LayoutDashboard, Menu, MessageCircle,
   Plus, Search, Settings2, ShieldCheck, Sparkles, Target, Users,
@@ -19,7 +18,7 @@ import {
 } from "lucide-react";
 
 type NavItem = { label: string; icon: LucideIcon; key: string };
-type DashboardProject = { name: string; category: string; status: string; color: string; initials: string };
+type DashboardProject = { name: string; category: string; status: string; color: string; initials: string; projectType: "business" | "portfolio" | "internal" };
 
 const navGroups: { title: string; items: NavItem[] }[] = [
   { title: "مساحة العمل", items: [
@@ -29,8 +28,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   ]},
   { title: "الذكاء والمحتوى", items: [
     { label: "الذاكرة الذكية", icon: Brain, key: "memory" },
-    { label: "المساعد الذكي", icon: Bot, key: "assistant" },
-    { label: "استيراد المعرفة", icon: FileText, key: "import" },
+     { label: "استيراد المعرفة", icon: FileText, key: "import" },
     { label: "مصنع الفيديو", icon: Film, key: "video" },
     { label: "إدارة السوشيال", icon: Globe2, key: "social" },
     { label: "صندوق العملاء", icon: MessageCircle, key: "inbox" },
@@ -75,11 +73,11 @@ export default function Home() {
       if (!user) { if (!cancelled) setDashboardLoading(false); return; }
       await fetch("/api/workspace/initialize", { method: "POST" });
       const [projectResult, taskResult] = await Promise.all([
-        supabase.from("projects").select("name,category,status,color").order("created_at", { ascending: false }),
+        supabase.from("projects").select("name,category,metadata,status,color").order("created_at", { ascending: false }),
         supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "done"),
       ]);
       if (cancelled) return;
-      if (!projectResult.error) setWorkspaceProjects((projectResult.data ?? []).map((project) => ({ name: project.name, category: project.category ?? "مشروع", status: project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف", color: project.color ?? "violet", initials: project.name.slice(0, 1).toUpperCase() })));
+      if (!projectResult.error) setWorkspaceProjects((projectResult.data ?? []).map((project) => ({ name: project.name, category: project.category ?? "مشروع", status: project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف", color: project.color ?? "violet", initials: project.name.slice(0, 1).toUpperCase(), projectType: project.metadata?.project_type === "portfolio" ? "portfolio" : project.metadata?.project_type === "internal" ? "internal" : "business" })));
       if (!taskResult.error) setOpenTasks(taskResult.count ?? 0);
       setDashboardLoading(false);
     }
@@ -140,20 +138,20 @@ export default function Home() {
         </header>
 
         <div className="page-content">
-          {active === "projects" ? <ProjectsModule /> : active === "tasks" ? <TasksModule /> : active === "assistant" ? <AssistantModule /> : active === "import" ? <KnowledgeImportModule /> : active === "settings" ? <SettingsModule /> : active === "overview" ? <>
+          {active === "projects" ? <ProjectsModule /> : active === "tasks" ? <TasksModule /> : active === "import" ? <KnowledgeImportModule /> : active === "settings" ? <SettingsModule /> : active === "overview" ? <>
             <section className="welcome-row">
               <div><div className="eyebrow"><span className="eyebrow-line"/> مساحة تحكمك الشخصية</div><h1>صباح الإبداع، <span>نوبي.</span></h1><p>كل مشاريعك ومحتواك وشغلك… في مكان واحد.</p></div>
               <button className="primary-button" onClick={() => setActive("tasks")}><Plus size={17}/> مهمة جديدة</button>
             </section>
 
-            {showNotice && <div className="notice-banner"><div className="notice-icon"><ShieldCheck size={19}/></div><div><strong>الأساس اتبنى — ولسه بنوصل الخدمات</strong><p>الواجهة جاهزة. ربط الحسابات والذاكرة الدائمة والنشر التلقائي هيتم بعد إعداد مفاتيح API والصلاحيات الرسمية.</p></div><button className="icon-button" onClick={() => setShowNotice(false)} aria-label="إخفاء التنبيه"><X size={17}/></button></div>}
+            {showNotice && <div className="notice-banner"><div className="notice-icon"><ShieldCheck size={19}/></div><div><strong>الأساس اتبنى — ولسه بنوصل الخدمات</strong><p>NOBI مساحة إدارة وذاكرة فقط؛ مش هيشغّل نموذج AI داخلي. أنت هتطلب مني هنا، وهنضيف اتصالًا آمنًا بالأدوات لما يكون متاحًا لحسابك.</p></div><button className="icon-button" onClick={() => setShowNotice(false)} aria-label="إخفاء التنبيه"><X size={17}/></button></div>}
 
             <div className="section-heading"><div><h2>نظرة عامة</h2><p>ملخص سريع لحالة مساحة العمل</p></div><span className="date-chip"><Activity size={14}/> مباشر</span></div>
             <div className="stats-grid">
-              <StatCard icon={BriefcaseBusiness} label="المشاريع" value={dashboardLoading ? "—" : String(workspaceProjects.length).padStart(2, "0")} note="مشاريع في مساحة العمل" tone="purple"/>
-              <StatCard icon={Workflow} label="المهام المفتوحة" value={dashboardLoading ? "—" : String(openTasks).padStart(2, "0")} note="المهام غير المكتملة" tone="blue"/>
-              <StatCard icon={Video} label="الفيديوهات" value="00" note="في قائمة الإنتاج" tone="pink"/>
-              <StatCard icon={Users} label="العملاء المحتملين" value="00" note="اربط صندوق العملاء للبدء" tone="orange"/>
+              <StatCard icon={BriefcaseBusiness} label="البيزنسات" value={dashboardLoading ? "—" : String(workspaceProjects.filter((project) => project.projectType === "business").length).padStart(2, "0")} note="دعوتي وقلبين" tone="purple"/>
+              <StatCard icon={Code2} label="مشاريع البورتفوليو" value={dashboardLoading ? "—" : String(workspaceProjects.filter((project) => project.projectType === "portfolio").length).padStart(2, "0")} note="STREET وUNSEEN" tone="blue"/>
+              <StatCard icon={Workflow} label="المهام المفتوحة" value={dashboardLoading ? "—" : String(openTasks).padStart(2, "0")} note="المهام غير المكتملة" tone="pink"/>
+              <StatCard icon={Gauge} label="مشاريع داخلية" value={dashboardLoading ? "—" : String(workspaceProjects.filter((project) => project.projectType === "internal").length).padStart(2, "0")} note="NOBI AI" tone="orange"/>
             </div>
 
             <div className="content-grid">
@@ -176,7 +174,7 @@ export default function Home() {
             </section>
 
             <section className="bottom-grid">
-              <div className="focus-card"><div className="focus-orb"><Sparkles size={23}/></div><div><span className="focus-label">الخطوة التالية</span><h3>نبني ذاكرة NOBI الذكية</h3><p>نجمع معلومات مشاريعك وقراراتك في مكان واحد، مع مصدر وتاريخ لكل معلومة.</p><button className="light-button" onClick={() => setActive("memory")}>افتح مركز الذاكرة <ArrowDownLeft size={15}/></button></div></div>
+              <div className="focus-card"><div className="focus-orb"><Sparkles size={23}/></div><div><span className="focus-label">الخطوة التالية</span><h3>ذاكرة واحدة لكل مشروع</h3><p>كل معلومة أو مهمة مرتبطة بالبيزنس أو البورتفوليو الصحيح، من غير خلط بين التشغيل والإنجازات.</p><button className="light-button" onClick={() => setActive("memory")}>افتح مركز الذاكرة <ArrowDownLeft size={15}/></button></div></div>
               <div className="mini-card"><div className="mini-icon"><Zap size={19}/></div><div><strong>وضع التنفيذ</strong><p>موافقة منك قبل النشر أو التغييرات المهمة.</p><span className="mode-pill"><span/> Hybrid mode</span></div></div>
             </section>
           </> : active === "memory" ? <MemoryModule /> : <ModulePlaceholder active={active} label={activeLabel} onBack={() => setActive("overview")}/>}
@@ -195,7 +193,7 @@ function ModulePlaceholder({ active, label, onBack }: { active: string; label: s
   const descriptions: Record<string, string> = {
     projects: "إدارة كل براند ومشروع في مساحة مستقلة، مع أهدافه وملف هويته ومهامه.",
     tasks: "نظم المهام والأولويات، وحدد ما يحتاج موافقتك وما يمكن تنفيذه تلقائيًا.",
-    memory: "قاعدة معرفة تحفظ قراراتك ومعلومات مشاريعك ومصادرها، وتساعد NOBI على استرجاع السياق.",
+    memory: "قاعدة معرفة تحفظ قراراتك ومعلومات مشاريعك ومصادرها، وتربط كل معلومة بالبيزنس أو مشروع البورتفوليو الصحيح.",
     video: "من الفكرة والسكريبت إلى المونتاج والمراجعة وتجهيز الفيديو للنشر.",
     social: "تقويم محتوى موحد وتحليلات وجدولة عبر الاتصالات الرسمية المتاحة.",
     inbox: "مكان موحد لمحادثات العملاء، مع مسودات ردود ومراجعة قبل الإرسال.",
