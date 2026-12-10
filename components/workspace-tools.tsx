@@ -39,10 +39,10 @@ export default function WorkspaceTools() {
     if (a.error) setError(a.error.message);
     else setActivity((a.data ?? []) as ActivityItem[]);
     const deleted: TrashItem[] = [
-      ...((t.data ?? []).map((x:any)=>({id:x.id,title:x.title,table:"tasks" as const,deleted_at:x.deleted_at}))),
-      ...((p.data ?? []).map((x:any)=>({id:x.id,title:x.name,table:"projects" as const,deleted_at:x.deleted_at}))),
-      ...((m.data ?? []).map((x:any)=>({id:x.id,title:x.title,table:"memory_items" as const,deleted_at:x.deleted_at}))),
-      ...((k.data ?? []).map((x:any)=>({id:x.id,title:x.title,table:"knowledge_documents" as const,deleted_at:x.deleted_at}))),
+      ...((t.data ?? []).map((x: {id:string;title:string;deleted_at:string})=>({id:x.id,title:x.title,table:"tasks" as const,deleted_at:x.deleted_at}))),
+      ...((p.data ?? []).map((x: {id:string;name:string;deleted_at:string})=>({id:x.id,title:x.name,table:"projects" as const,deleted_at:x.deleted_at}))),
+      ...((m.data ?? []).map((x: {id:string;title:string;deleted_at:string})=>({id:x.id,title:x.title,table:"memory_items" as const,deleted_at:x.deleted_at}))),
+      ...((k.data ?? []).map((x: {id:string;title:string;deleted_at:string})=>({id:x.id,title:x.title,table:"knowledge_documents" as const,deleted_at:x.deleted_at}))),
     ];
     setTrash(deleted.sort((x,y)=>new Date(y.deleted_at).getTime()-new Date(x.deleted_at).getTime()));
     setTodayTasks((due.data ?? []) as typeof todayTasks);
@@ -63,10 +63,10 @@ export default function WorkspaceTools() {
       supabase.from("knowledge_documents").select("id,title,content_text").is("deleted_at",null).or(`title.ilike.%${term}%,content_text.ilike.%${term}%`).limit(5),
     ]);
     const items: SearchItem[] = [
-      ...((p.data ?? []).map((x:any)=>({id:x.id,title:x.name,subtitle:x.description ?? "مشروع",kind:"projects",href:"projects"}))),
-      ...((t.data ?? []).map((x:any)=>({id:x.id,title:x.title,subtitle:x.description ?? "مهمة",kind:"tasks",href:"tasks"}))),
-      ...((m.data ?? []).map((x:any)=>({id:x.id,title:x.title,subtitle:x.content,kind:"memory_items",href:"memory"}))),
-      ...((k.data ?? []).map((x:any)=>({id:x.id,title:x.title,subtitle:x.content_text,kind:"knowledge_documents",href:"import"}))),
+      ...((p.data ?? []).map((x: {id:string;name:string;description:string|null})=>({id:x.id,title:x.name,subtitle:x.description ?? "مشروع",kind:"projects",href:"projects"}))),
+      ...((t.data ?? []).map((x: {id:string;title:string;description:string|null})=>({id:x.id,title:x.title,subtitle:x.description ?? "مهمة",kind:"tasks",href:"tasks"}))),
+      ...((m.data ?? []).map((x: {id:string;title:string;content:string})=>({id:x.id,title:x.title,subtitle:x.content,kind:"memory_items",href:"memory"}))),
+      ...((k.data ?? []).map((x: {id:string;title:string;content_text:string})=>({id:x.id,title:x.title,subtitle:x.content_text,kind:"knowledge_documents",href:"import"}))),
     ];
     setResults(items.slice(0,12)); setSearching(false);
   }, []);
