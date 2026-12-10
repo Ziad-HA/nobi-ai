@@ -99,8 +99,8 @@ export async function POST(request: Request) {
       .map((item) => ({ role: item.role as ChatMessage["role"], content: String(item.content).slice(0, 2000) }));
     const messages: ChatMessage[] = [...history, { role: "user", content: question }];
     const providers = [
-      { name: "Gemini", enabled: Boolean(process.env.GEMINI_API_KEY), run: () => askGemini(messages, context) },
       { name: "Groq", enabled: Boolean(process.env.GROQ_API_KEY), run: () => askGroq(messages, context) },
+      { name: "Gemini", enabled: Boolean(process.env.GEMINI_API_KEY), run: () => askGemini(messages, context) },
     ].filter((provider) => provider.enabled);
     if (!providers.length) {
       const answer = ranked.length
