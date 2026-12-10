@@ -237,3 +237,28 @@ html,body{background:var(--bg)}
 .settings-ai-privacy{display:block;margin-top:9px;line-height:1.8}
 .settings-guide a{display:inline-block;margin-top:8px;color:#c4b5fd;font-size:9px;text-decoration:none}
 .settings-guide a:hover{text-decoration:underline}
+
+
+/* NOBI AI Video Creator */
+.video-creator{margin:16px 0;padding:18px;border:1px solid rgba(167,139,250,.24);border-radius:14px;background:linear-gradient(145deg,#171d31,#101827)}
+.video-creator-heading{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+.video-creator-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:#a78bfa20;color:#c4b5fd}
+.video-creator-heading>div{flex:1;min-width:0}
+.video-creator-heading strong{font-size:12px;color:#f0f2fa}
+.video-creator-heading p{margin:4px 0 0;color:#91a0b7;font-size:9px;line-height:1.8}
+.video-creator-tag{display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:20px;background:#a78bfa16;color:#c4b5fd;font-size:8px;white-space:nowrap}
+.video-creator-form{display:flex;flex-direction:column;gap:11px}
+.video-creator-form label{display:flex;flex-direction:column;gap:6px;color:#aebbd0;font-size:9px;min-width:0}
+.video-creator-form input,.video-creator-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid rgba(173,190,221,.14);border-radius:9px;background:#0d1728;color:#f1f4fb;font-size:10px;outline:none}
+.video-creator-form input:focus,.video-creator-form select:focus{border-color:#a78bfa}
+.video-creator-form .primary-button{align-self:flex-start;display:inline-flex;align-items:center;gap:7px}
+.video-creator-output{margin-top:16px;border:1px solid rgba(173,190,221,.13);border-radius:11px;overflow:hidden;background:#0c1422}
+.video-creator-output-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-bottom:1px solid rgba(173,190,221,.1)}
+.video-creator-output-head>div:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+.video-creator-output-head strong{font-size:10px;color:#edf1fa}
+.video-creator-output-head small{font-size:8px;color:#8d9bb2}
+.video-creator-actions{display:flex;gap:6px;flex-wrap:wrap}
+.video-creator-actions button{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#ffffff08;color:#c6b8ff;font-size:8px}
+.video-creator-actions button:disabled{opacity:.5}
+.video-creator-output pre{margin:0;padding:16px;color:#c5cede;font:10px/2.1 inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto}
+@media(max-width:700px){.video-creator{padding:13px}.video-creator-heading{align-items:flex-start;flex-wrap:wrap}.video-creator-tag{margin-right:auto}.video-creator-output-head{align-items:flex-start;flex-direction:column}.video-creator-actions{width:100%}.video-creator-actions button{flex:1;justify-content:center}}
