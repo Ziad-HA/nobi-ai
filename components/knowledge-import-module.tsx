@@ -29,7 +29,7 @@ async function importChatGPTZip(file: File, projectId: string) {
   const rows: { owner_id: string; project_id: string | null; title: string; content_text: string; source_type: string; source_name: string; content_hash: string; metadata: Record<string, unknown> }[] = [];
   conversations.forEach((raw, conversationIndex) => {
     if (!raw || typeof raw !== "object") return;
-    const conversation = raw as { title?: string; id?: string; mapping?: Record<string, { message?: { author?: { role?: string }; content?: { parts?: unknown[]; text?: string }; create_time?: number } | null> };
+    const conversation = raw as { title?: string; id?: string; mapping?: Record<string, { message?: { author?: { role?: string }; content?: { parts?: unknown[]; text?: string }; create_time?: number } | null }> };
     const messages = Object.values(conversation.mapping ?? {}).flatMap((node) => {
       const message = node?.message;
       if (!message || !["user", "assistant"].includes(message.author?.role ?? "")) return [];
