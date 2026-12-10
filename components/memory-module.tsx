@@ -14,13 +14,16 @@ type MemoryItem = {
   is_pinned: boolean;
   created_at: string;
   updated_at: string;
+  project_id: string | null;
 };
 
 const emptyDraft = { title: "", content: "", category: "general", tags: "", project_id: "" };
 
 export default function MemoryModule() {
   const router = useRouter();
-  const [items, setItems] = useState<MemoryItem[]>([]);\n  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
+  const [items, setItems] = useState<MemoryItem[]>([]);
+  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
+  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [draft, setDraft] = useState(emptyDraft);
   const [editing, setEditing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -44,6 +47,9 @@ export default function MemoryModule() {
       router.replace("/login?next=/");
       return;
     }
+    const { data: projectData, error: projectError } = await supabase.from("projects").select("id,name").neq("status", "archived").order("name");
+    if (projectError) setError(projectError.message);
+    else setProjects(projectData ?? []);
     const { data, error: queryError } = await supabase
       .from("memory_items")
       .select("id,title,content,category,tags,is_pinned,created_at,updated_at,project_id")
@@ -91,6 +97,7 @@ export default function MemoryModule() {
       title: draft.title.trim(),
       content: draft.content.trim(),
       category: draft.category,
+      project_id: draft.project_id || null,
       source_type: "manual",
       tags: draft.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
     };
@@ -156,7 +163,10 @@ export default function MemoryModule() {
         <label>التفاصيل<textarea required rows={4} value={draft.content} onChange={(event) => setDraft({ ...draft, content: event.target.value })} placeholder="اكتب المعلومة أو القرار بالتفصيل..."/></label>
         <div className="memory-editor-row">
           <label>التصنيف<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}><option value="general">عام</option><option value="project">مشروع</option><option value="decision">قرار</option><option value="preference">تفضيل</option><option value="workflow">طريقة عمل</option><option value="market">السوق</option></select></label>
-          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>\n          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>\n          <label>وسوم، افصل بينها بفاصلة<input value={draft.tags} onChange={(event) => setDraft({ ...draft, tags: event.target.value })} placeholder="Da3wety, تسعير"/></label>
+          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+          <label>وسوم، افصل بينها بفاصلة<input value={draft.tags} onChange={(event) => setDraft({ ...draft, tags: event.target.value })} placeholder="Da3wety, تسعير"/></label>
         </div>
         <div className="memory-editor-actions"><button type="button" className="memory-cancel" onClick={() => setShowForm(false)}>إلغاء</button><button className="primary-button" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ في الذاكرة"}</button></div>
       </form>}
@@ -166,7 +176,7 @@ export default function MemoryModule() {
       ) : (
         <div className="memory-list">{visibleItems.map((item) => <article className="memory-card" key={item.id}>
           <div className="memory-card-top"><span className="memory-category">{item.category}</span><span className="memory-date">{new Date(item.updated_at).toLocaleDateString("ar-EG")}</span></div>
-          <h3>{item.title}</h3><p>{item.content}</p>{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}
+          <h3>{item.title}</h3><p>{item.content}</p>{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}
           {!!item.tags.length && <div className="memory-tags">{item.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>}
           <div className="memory-card-actions">
             <button onClick={() => void togglePin(item)} title={item.is_pinned ? "إلغاء التثبيت" : "تثبيت"}><Pin size={14}/>{item.is_pinned ? "مثبتة" : "تثبيت"}</button>
