@@ -11,12 +11,13 @@ type Project = {
   slug: string;
   description: string | null;
   category: string | null;
+  metadata: { project_type?: "business" | "portfolio" | "internal" } | null;
   status: "active" | "paused" | "archived";
   color: string | null;
   created_at: string;
 };
 
-const blank = { name: "", description: "", category: "business", status: "active" as Project["status"], color: "violet" };
+const blank = { name: "", description: "", category: "منصة / منتج", project_type: "business" as "business" | "portfolio" | "internal", status: "active" as Project["status"], color: "violet" };
 
 export default function ProjectsModule() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function ProjectsModule() {
     }
     await fetch("/api/workspace/initialize", { method: "POST" });
     const { data, error: queryError } = await supabase.from("projects")
-      .select("id,name,slug,description,category,status,color,created_at")
+      .select("id,name,slug,description,category,metadata,status,color,created_at")
       .order("created_at", { ascending: false });
     if (queryError) setError(queryError.message);
     else setProjects((data ?? []) as Project[]);
@@ -57,7 +58,8 @@ export default function ProjectsModule() {
 
   const visible = useMemo(() => projects.filter((project) => {
     const matches = !query || `${project.name} ${project.description ?? ""} ${project.category ?? ""}`.toLowerCase().includes(query.toLowerCase());
-    return matches && (filter === "all" || project.status === filter);
+    const type = project.metadata?.project_type ?? "business";
+    return matches && (filter === "all" || project.status === filter || type === filter);
   }), [projects, query, filter]);
 
   function newProject() {
@@ -68,7 +70,7 @@ export default function ProjectsModule() {
   }
 
   function editProject(project: Project) {
-    setDraft({ name: project.name, description: project.description ?? "", category: project.category ?? "business", status: project.status, color: project.color ?? "violet" });
+    setDraft({ name: project.name, description: project.description ?? "", category: project.category ?? "منصة / منتج", project_type: project.metadata?.project_type ?? "business", status: project.status, color: project.color ?? "violet" });
     setEditing(project.id);
     setShowForm(true);
     setError("");
@@ -87,7 +89,7 @@ export default function ProjectsModule() {
     }
     const name = draft.name.trim();
     const slug = name.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `project-${Date.now()}`;
-    const payload = { owner_id: user.id, name, slug: editing ? projects.find((p) => p.id === editing)?.slug ?? slug : slug, description: draft.description.trim() || null, category: draft.category, status: draft.status, color: draft.color };
+    const payload = { owner_id: user.id, name, slug: editing ? projects.find((p) => p.id === editing)?.slug ?? slug : slug, description: draft.description.trim() || null, category: draft.category, metadata: { ...(editing ? projects.find((p) => p.id === editing)?.metadata : {}), project_type: draft.project_type }, status: draft.status, color: draft.color };
     const result = editing
       ? await supabase.from("projects").update(payload).eq("id", editing)
       : await supabase.from("projects").insert(payload);
@@ -113,6 +115,9 @@ export default function ProjectsModule() {
     active: projects.filter((p) => p.status === "active").length,
     paused: projects.filter((p) => p.status === "paused").length,
     archived: projects.filter((p) => p.status === "archived").length,
+    businesses: projects.filter((p) => (p.metadata?.project_type ?? "business") === "business").length,
+    portfolio: projects.filter((p) => p.metadata?.project_type === "portfolio").length,
+    internal: projects.filter((p) => p.metadata?.project_type === "internal").length,
   };
 
   return (
@@ -122,15 +127,15 @@ export default function ProjectsModule() {
         <button className="primary-button" onClick={newProject}><Plus size={16}/> مشروع جديد</button>
       </div>
       <div className="project-metrics">
-        <div><strong>{counts.all}</strong><span>كل المشاريع</span></div>
-        <div><strong>{counts.active}</strong><span>نشطة</span></div>
-        <div><strong>{counts.paused}</strong><span>متوقفة مؤقتًا</span></div>
-        <div><strong>{counts.archived}</strong><span>مؤرشفة</span></div>
+        <div><strong>{counts.businesses}</strong><span>بيزنسات</span></div>
+        <div><strong>{counts.portfolio}</strong><span>بورتفوليو</span></div>
+        <div><strong>{counts.internal}</strong><span>مشاريع داخلية</span></div>
+        <div><strong>{counts.all}</strong><span>إجمالي المشاريع</span></div>
       </div>
       <div className="memory-toolbar">
         <label className="memory-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن مشروع..."/></label>
         <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="تصفية المشاريع">
-          <option value="all">كل الحالات</option><option value="active">نشطة</option><option value="paused">متوقفة</option><option value="archived">مؤرشفة</option>
+          <option value="all">كل التصنيفات والحالات</option><option value="business">البيزنسات</option><option value="portfolio">البورتفوليو</option><option value="internal">مشاريع داخلية</option><option value="active">نشطة</option><option value="paused">متوقفة</option><option value="archived">مؤرشفة</option>
         </select>
         <span className="memory-count">{visible.length} مشروع</span>
       </div>
@@ -140,9 +145,10 @@ export default function ProjectsModule() {
         <label>اسم المشروع<input required maxLength={90} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="مثال: Da3wety"/></label>
         <label>وصف مختصر<textarea rows={3} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} placeholder="المشروع بيقدم إيه؟"/></label>
         <div className="memory-editor-row">
-          <label>التصنيف<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}><option value="business">بيزنس</option><option value="website">موقع إلكتروني</option><option value="content">محتوى</option><option value="personal">شخصي</option><option value="other">أخرى</option></select></label>
-          <label>الحالة<select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Project["status"] })}><option value="active">نشط</option><option value="paused">متوقف مؤقتًا</option><option value="archived">مؤرشف</option></select></label>
+          <label>نوع المشروع<select value={draft.project_type} onChange={(e) => setDraft({ ...draft, project_type: e.target.value as typeof draft.project_type })}><option value="business">بيزنس فعلي</option><option value="portfolio">مشروع بورتفوليو</option><option value="internal">مشروع داخلي</option></select></label>
+          <label>المجال / التصنيف<input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder="مثال: SaaS / متجر إلكتروني"/></label>
         </div>
+        <label>الحالة<select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Project["status"] })}><option value="active">نشط</option><option value="paused">متوقف مؤقتًا</option><option value="archived">مؤرشف</option></select></label>
         <div className="memory-editor-actions"><button type="button" className="memory-cancel" onClick={() => setShowForm(false)}>إلغاء</button><button className="primary-button" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div>
       </form>}
       {loading ? <div className="memory-empty">جارٍ تحميل المشاريع...</div> : visible.length === 0 ? (
@@ -150,7 +156,7 @@ export default function ProjectsModule() {
       ) : <div className="project-manager-grid">{visible.map((project) => <article className="project-manager-card" key={project.id}>
         <div className="project-manager-top"><div className={`project-manager-mark ${project.color ?? "violet"}`}>{project.name.slice(0, 1).toUpperCase()}</div><span className={`project-status ${project.status === "active" ? "is-active" : ""}`}>{project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف"}</span></div>
         <h3>{project.name}</h3><p>{project.description || "مفيش وصف مضاف للمشروع لسه."}</p>
-        <div className="project-manager-meta"><span>{project.category ?? "عام"}</span><span>أُنشئ {new Date(project.created_at).toLocaleDateString("ar-EG")}</span></div>
+        <div className="project-manager-meta"><span>{project.category ?? "عام"}</span><span>{project.metadata?.project_type === "portfolio" ? "بورتفوليو" : project.metadata?.project_type === "internal" ? "داخلي" : "بيزنس"}</span><span>أُنشئ {new Date(project.created_at).toLocaleDateString("ar-EG")}</span></div>
         <div className="memory-card-actions"><button onClick={() => editProject(project)}><Pencil size={14}/> تعديل</button>{project.status !== "archived" && <button onClick={() => void archiveProject(project)}><Archive size={14}/> أرشفة</button>}</div>
       </article>)}</div>}
     </section>
