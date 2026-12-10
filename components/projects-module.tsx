@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { Archive, BriefcaseBusiness, Pencil, Plus, Search, X } from "lucide-react";
+import { Archive, BriefcaseBusiness, Pencil, Plus, Search, X, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 

@@ -155,7 +155,7 @@ export default function Home() {
               <StatCard icon={Gauge} label="مشاريع داخلية" value={dashboardLoading ? "—" : String(workspaceProjects.filter((project) => project.projectType === "internal").length).padStart(2, "0")} note="NOBI AI" tone="orange"/>
             </div>
 
-            <WorkspaceTools />
+            <WorkspaceTools onNavigate={setActive} />
 
             <div className="content-grid">
               <section className="panel projects-panel">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ArchiveRestore, Download, Search, ShieldCheck, Trash2, RotateCcw, CalendarDays, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -12,8 +12,9 @@ const labels: Record<string, string> = {
   projects: "مشروع", tasks: "مهمة", memory_items: "معلومة", knowledge_documents: "مستند",
 };
 
-export default function WorkspaceTools() {
+export default function WorkspaceTools({ onNavigate }: { onNavigate: (key: string) => void }) {
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [results, setResults] = useState<SearchItem[]>([]);
   const [searching, setSearching] = useState(false);
   const [activity, setActivity] = useState<ActivityItem[]>([]);
@@ -49,6 +50,7 @@ export default function WorkspaceTools() {
   }, []);
 
   useEffect(() => { void loadPanels(); }, [loadPanels]);
+  useEffect(() => { const handler = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); searchRef.current?.focus(); } }; window.addEventListener("keydown", handler); return () => window.removeEventListener("keydown", handler); }, []);
 
   const runSearch = useCallback(async (value: string) => {
     setQuery(value);
@@ -116,8 +118,8 @@ export default function WorkspaceTools() {
     <div className="workspace-tools-grid">
       <article className="panel workspace-search-panel">
         <div className="panel-heading"><div><h3><Search size={15}/> البحث الشامل</h3><p>المشاريع والمهام والذاكرة والمستندات</p></div></div>
-        <label className="memory-search"><Search size={16}/><input value={query} onChange={e=>void runSearch(e.target.value)} placeholder="اكتب كلمتين على الأقل..."/></label>
-        {searching ? <p className="workspace-muted">جاري البحث...</p> : query.trim().length >= 2 ? <div className="workspace-results">{results.map(item=><div className="workspace-result" key={item.kind+item.id}><span>{labels[item.kind]}</span><div><strong>{item.title}</strong><small>{item.subtitle}</small></div></div>)}{!results.length && <p className="workspace-muted">لا توجد نتائج مطابقة.</p>}</div> : <p className="workspace-muted">ابدأ الكتابة للبحث في بيانات مساحة العمل.</p>}
+        <label className="memory-search"><Search size={16}/><input ref={searchRef} value={query} onChange={e=>void runSearch(e.target.value)} placeholder="اكتب كلمتين على الأقل..."/></label>
+        {searching ? <p className="workspace-muted">جاري البحث...</p> : query.trim().length >= 2 ? <div className="workspace-results">{results.map(item=><button type="button" className="workspace-result" key={item.kind+item.id} onClick={()=>onNavigate(item.href)}><span>{labels[item.kind]}</span><div><strong>{item.title}</strong><small>{item.subtitle}</small></div></button>)}{!results.length && <p className="workspace-muted">لا توجد نتائج مطابقة.</p>}</div> : <p className="workspace-muted">ابدأ الكتابة للبحث في بيانات مساحة العمل.</p>}
       </article>
       <article className="panel">
         <div className="panel-heading"><div><h3><CalendarDays size={15}/> مهام اليوم</h3><p>{todayLabel}</p></div><span className="date-chip">{todayTasks.length} مهام</span></div>
