@@ -74,8 +74,8 @@ export default function Home() {
       if (!user) { if (!cancelled) setDashboardLoading(false); return; }
       await fetch("/api/workspace/initialize", { method: "POST" });
       const [projectResult, taskResult] = await Promise.all([
-        supabase.from("projects").select("name,category,metadata,status,color").order("created_at", { ascending: false }),
-        supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "done"),
+        supabase.from("projects").select("name,category,metadata,status,color").is("deleted_at", null).order("created_at", { ascending: false }),
+        supabase.from("tasks").select("id", { count: "exact", head: true }).is("deleted_at", null).neq("status", "done"),
       ]);
       if (cancelled) return;
       if (!projectResult.error) setWorkspaceProjects((projectResult.data ?? []).map((project) => ({ name: project.name, category: project.category ?? "مشروع", status: project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف", color: project.color ?? "violet", initials: project.name.slice(0, 1).toUpperCase(), projectType: project.metadata?.project_type === "portfolio" ? "portfolio" : project.metadata?.project_type === "internal" ? "internal" : "business" })));

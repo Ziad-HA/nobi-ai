@@ -27,7 +27,7 @@ export default function TasksModule() {
     if (!user) { router.replace("/login"); return; }
     const [t, p] = await Promise.all([
       supabase.from("tasks").select("id,title,description,status,priority,due_at,project_id,created_at").is("deleted_at", null).order("created_at", { ascending: false }),
-      supabase.from("projects").select("id,name").neq("status", "archived").order("name"),
+      supabase.from("projects").select("id,name").is("deleted_at", null).neq("status", "archived").order("name"),
     ]);
     if (t.error) setError(t.error.message); else setTasks((t.data ?? []) as Task[]);
     if (p.error) setError(p.error.message); else setProjects(p.data ?? []);

@@ -24,15 +24,17 @@ create index if not exists workspace_activity_owner_created_idx on public.worksp
 create or replace function public.capture_workspace_activity()
 returns trigger language plpgsql security invoker set search_path = public
 as $$
-declare payload jsonb; row_owner uuid; row_id uuid; row_title text;
+declare payload jsonb; row_owner uuid; row_id uuid; row_title text; row_action text;
 begin
  if tg_op = 'DELETE' then payload := to_jsonb(old); else payload := to_jsonb(new); end if;
  row_owner := coalesce((payload->>'owner_id')::uuid, (payload->>'id')::uuid);
  row_id := (payload->>'id')::uuid;
  row_title := coalesce(payload->>'title', payload->>'name', payload->>'slug', tg_table_name);
+ row_action := lower(tg_op);
+ if tg_op = 'UPDATE' and (to_jsonb(old)->>'deleted_at') is null and (to_jsonb(new)->>'deleted_at') is not null then row_action := 'delete'; end if;
  if row_owner is not null then
   insert into public.workspace_activity(owner_id,action,entity_type,entity_id,entity_title,details)
-  values(row_owner,lower(tg_op),tg_table_name,row_id,left(row_title,180),jsonb_build_object('recorded_at',now()));
+  values(row_owner,row_action,tg_table_name,row_id,left(row_title,180),jsonb_build_object('recorded_at',now()));
  end if;
  if tg_op = 'DELETE' then return old; end if;
  return new;

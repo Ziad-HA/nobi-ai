@@ -46,13 +46,14 @@ export default function MemoryModule() {
       router.replace("/login?next=/");
       return;
     }
-    const { data: projectData, error: projectError } = await supabase.from("projects").select("id,name,metadata").neq("status", "archived").order("name");
+    const { data: projectData, error: projectError } = await supabase.from("projects").select("id,name,metadata").is("deleted_at", null).neq("status", "archived").order("name");
     if (projectError) setError(projectError.message);
     else setProjects((projectData ?? []).map((project) => ({ id: project.id, name: project.name, projectType: project.metadata?.project_type === "portfolio" ? "portfolio" : project.metadata?.project_type === "internal" ? "internal" : "business" })));
     const { data, error: queryError } = await supabase
       .from("memory_items")
       .select("id,title,content,category,tags,is_pinned,created_at,updated_at,project_id")
       .is("archived_at", null)
+      .is("deleted_at", null)
       .order("is_pinned", { ascending: false })
       .order("updated_at", { ascending: false });
     if (queryError) setError(queryError.message);

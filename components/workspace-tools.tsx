@@ -21,6 +21,8 @@ export default function WorkspaceTools({ onNavigate }: { onNavigate: (key: strin
   const [trash, setTrash] = useState<TrashItem[]>([]);
   const [todayTasks, setTodayTasks] = useState<{id:string;title:string;due_at:string|null;priority:string;status:string}[]>([]);
   const [busyId, setBusyId] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const searchSequence = useRef(0);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -37,8 +39,9 @@ export default function WorkspaceTools({ onNavigate }: { onNavigate: (key: strin
       supabase.from("knowledge_documents").select("id,title,deleted_at").not("deleted_at","is",null).limit(20),
       supabase.from("tasks").select("id,title,due_at,priority,status").is("deleted_at",null).neq("status","done").gte("due_at",start).lt("due_at",end).order("priority",{ascending:false}).limit(8),
     ]);
-    if (a.error) setError(a.error.message);
-    else setActivity((a.data ?? []) as ActivityItem[]);
+    const panelError = [a.error,t.error,p.error,m.error,k.error,due.error].find(Boolean);
+    if (panelError) setError(panelError.message);
+    if (!a.error) setActivity((a.data ?? []) as ActivityItem[]);
     const deleted: TrashItem[] = [
       ...((t.data ?? []).map((x: {id:string;title:string;deleted_at:string})=>({id:x.id,title:x.title,table:"tasks" as const,deleted_at:x.deleted_at}))),
       ...((p.data ?? []).map((x: {id:string;name:string;deleted_at:string})=>({id:x.id,title:x.name,table:"projects" as const,deleted_at:x.deleted_at}))),
@@ -54,23 +57,38 @@ export default function WorkspaceTools({ onNavigate }: { onNavigate: (key: strin
 
   const runSearch = useCallback(async (value: string) => {
     setQuery(value);
-    if (value.trim().length < 2) { setResults([]); return; }
+    const requestId = ++searchSequence.current;
+    const normalized = value.trim().slice(0, 80);
+    if (normalized.length < 2) { setResults([]); setSearching(false); return; }
     setSearching(true); setError("");
-    const term = value.trim().replace(/[%,_()]/g, " ").replace(/\s+/g, " ");
-    const supabase = createClient();
-    const [p,t,m,k] = await Promise.all([
-      supabase.from("projects").select("id,name,description").is("deleted_at",null).or(`name.ilike.%${term}%,description.ilike.%${term}%`).limit(5),
-      supabase.from("tasks").select("id,title,description").is("deleted_at",null).or(`title.ilike.%${term}%,description.ilike.%${term}%`).limit(5),
-      supabase.from("memory_items").select("id,title,content").is("deleted_at",null).or(`title.ilike.%${term}%,content.ilike.%${term}%`).limit(5),
-      supabase.from("knowledge_documents").select("id,title,content_text").is("deleted_at",null).or(`title.ilike.%${term}%,content_text.ilike.%${term}%`).limit(5),
-    ]);
-    const items: SearchItem[] = [
-      ...((p.data ?? []).map((x: {id:string;name:string;description:string|null})=>({id:x.id,title:x.name,subtitle:x.description ?? "مشروع",kind:"projects",href:"projects"}))),
-      ...((t.data ?? []).map((x: {id:string;title:string;description:string|null})=>({id:x.id,title:x.title,subtitle:x.description ?? "مهمة",kind:"tasks",href:"tasks"}))),
-      ...((m.data ?? []).map((x: {id:string;title:string;content:string})=>({id:x.id,title:x.title,subtitle:x.content,kind:"memory_items",href:"memory"}))),
-      ...((k.data ?? []).map((x: {id:string;title:string;content_text:string})=>({id:x.id,title:x.title,subtitle:x.content_text,kind:"knowledge_documents",href:"import"}))),
-    ];
-    setResults(items.slice(0,12)); setSearching(false);
+    const term = normalized.replace(/[%,_.*()\\[\\]{}"']/g, " ").replace(/\\s+/g, " ").trim();
+    if (!term) { setResults([]); setSearching(false); return; }
+    try {
+      const supabase = createClient();
+      const [p,t,m,k] = await Promise.all([
+        supabase.from("projects").select("id,name,description").is("deleted_at",null).or(`name.ilike.%${term}%,description.ilike.%${term}%`).limit(5),
+        supabase.from("tasks").select("id,title,description").is("deleted_at",null).or(`title.ilike.%${term}%,description.ilike.%${term}%`).limit(5),
+        supabase.from("memory_items").select("id,title,content").is("deleted_at",null).or(`title.ilike.%${term}%,content.ilike.%${term}%`).limit(5),
+        supabase.from("knowledge_documents").select("id,title,content_text").is("deleted_at",null).or(`title.ilike.%${term}%,content_text.ilike.%${term}%`).limit(5),
+      ]);
+      if (requestId !== searchSequence.current) return;
+      const queryError = [p.error,t.error,m.error,k.error].find(Boolean);
+      if (queryError) throw queryError;
+      const items: SearchItem[] = [
+        ...((p.data ?? []).map((x: {id:string;name:string;description:string|null})=>({id:x.id,title:x.name,subtitle:x.description ?? "مشروع",kind:"projects",href:"projects"}))),
+        ...((t.data ?? []).map((x: {id:string;title:string;description:string|null})=>({id:x.id,title:x.title,subtitle:x.description ?? "مهمة",kind:"tasks",href:"tasks"}))),
+        ...((m.data ?? []).map((x: {id:string;title:string;content:string})=>({id:x.id,title:x.title,subtitle:x.content,kind:"memory_items",href:"memory"}))),
+        ...((k.data ?? []).map((x: {id:string;title:string;content_text:string})=>({id:x.id,title:x.title,subtitle:x.content_text,kind:"knowledge_documents",href:"import"}))),
+      ];
+      setResults(items.slice(0,12));
+    } catch (searchError) {
+      if (requestId === searchSequence.current) {
+        setResults([]);
+        setError(searchError instanceof Error ? searchError.message : "تعذر إكمال البحث.");
+      }
+    } finally {
+      if (requestId === searchSequence.current) setSearching(false);
+    }
   }, []);
 
   async function restore(item: TrashItem) {
@@ -91,28 +109,43 @@ export default function WorkspaceTools({ onNavigate }: { onNavigate: (key: strin
   }
 
   async function exportWorkspace() {
-    setError(""); setNotice("");
-    const supabase = createClient();
-    const tables = ["profiles","projects","tasks","memory_items","knowledge_documents","workspace_activity"] as const;
-    const entries = await Promise.all(tables.map(async (table) => {
-      const {data,error:readError} = await supabase.from(table).select("*");
-      if (readError) throw readError;
-      return [table,data ?? []] as const;
-    }));
-    const payload = { exported_at: new Date().toISOString(), format: "nobi-workspace-v1", data: Object.fromEntries(entries) };
-    const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href=url; link.download=`nobi-backup-${new Date().toISOString().slice(0,10)}.json`;
-    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
-    setNotice("تم تجهيز نسخة JSON من البيانات المتاحة لحسابك.");
+    if (exporting) return;
+    setExporting(true); setError(""); setNotice("");
+    try {
+      const supabase = createClient();
+      const tables = ["profiles","projects","tasks","memory_items","knowledge_documents","workspace_activity"] as const;
+      const entries = await Promise.all(tables.map(async (table) => {
+        const allRows: Record<string, unknown>[] = [];
+        const pageSize = 500;
+        for (let offset = 0; ; offset += pageSize) {
+          const {data,error:readError} = await supabase.from(table).select("*").range(offset,offset + pageSize - 1);
+          if (readError) throw readError;
+          const page = (data ?? []) as Record<string, unknown>[];
+          allRows.push(...page);
+          if (page.length < pageSize) break;
+        }
+        return [table,allRows] as const;
+      }));
+      const payload = { exported_at: new Date().toISOString(), format: "nobi-workspace-v1", data: Object.fromEntries(entries) };
+      const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href=url; link.download=`nobi-backup-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setNotice("تم تجهيز نسخة JSON من كل البيانات المتاحة لحسابك.");
+    } catch (backupError) {
+      setError(backupError instanceof Error ? backupError.message : "تعذر إنشاء النسخة الاحتياطية.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   const actionLabel = (action:string) => action === "insert" ? "إضافة" : action === "update" ? "تعديل" : "حذف";
   const todayLabel = useMemo(()=>new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}),[]);
 
   return <section className="workspace-tools">
-    <div className="workspace-tools-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> CONTROL / CENTER</div><h2>مركز التحكم</h2><p>بحث شامل، مهام اليوم، سجل النشاط، واستعادة البيانات.</p></div><button className="primary-button" onClick={()=>void exportWorkspace()}><Download size={15}/> تصدير نسخة احتياطية</button></div>
+    <div className="workspace-tools-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> CONTROL / CENTER</div><h2>مركز التحكم</h2><p>بحث شامل، مهام اليوم، سجل النشاط، واستعادة البيانات.</p></div><button className="primary-button" disabled={exporting} onClick={()=>void exportWorkspace()}><Download size={15}/> {exporting ? "جاري تجهيز النسخة..." : "تصدير نسخة احتياطية"}</button></div>
     {error && <div className="memory-error" role="alert">{error}</div>}
     {notice && <div className="memory-success" role="status">{notice}</div>}
     <div className="workspace-tools-grid">
