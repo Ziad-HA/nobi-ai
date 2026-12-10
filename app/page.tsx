@@ -7,7 +7,7 @@ import AuthStatus from "@/components/auth-status";
 import MemoryModule from "@/components/memory-module";
 import ProjectsModule from "@/components/projects-module";
 import TasksModule from "@/components/tasks-module";
- import KnowledgeImportModule from "@/components/knowledge-import-module";
+import KnowledgeImportModule from "@/components/knowledge-import-module";
 import SettingsModule from "@/components/settings-module";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Brain, BriefcaseBusiness,
@@ -28,7 +28,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   ]},
   { title: "الذكاء والمحتوى", items: [
     { label: "الذاكرة الذكية", icon: Brain, key: "memory" },
-     { label: "استيراد المعرفة", icon: FileText, key: "import" },
+    { label: "استيراد المعرفة", icon: FileText, key: "import" },
     { label: "مصنع الفيديو", icon: Film, key: "video" },
     { label: "إدارة السوشيال", icon: Globe2, key: "social" },
     { label: "صندوق العملاء", icon: MessageCircle, key: "inbox" },
