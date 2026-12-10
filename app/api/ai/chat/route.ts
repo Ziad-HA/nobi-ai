@@ -4,8 +4,31 @@ import { createClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
 const MAX_MESSAGE_LENGTH = 8000;
+
+const systemPrompt = "أنت NOBI AI، مساعد عملي لصاحب مشاريع صغيرة ومستقل. أجب بالعربية المصرية الواضحة ما لم يطلب المستخدم لغة أخرى. كن مباشرًا، واقعيًا، واقترح خطوات قابلة للتنفيذ بميزانية منخفضة. لا تدّعِ أنك قرأت بيانات أو حسابات أو ملفات لم تُرسل لك في المحادثة. لا تخترع أرقامًا أو نتائج. إذا كانت معلومة ناقصة فاذكر ذلك بوضوح.";
+
+async function generate(model: string, apiKey: string, message: string) {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: message }] }],
+        generationConfig: { temperature: 0.65, maxOutputTokens: 1800 },
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(45000),
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+  return { response, data };
+}
 
 export async function POST(request: Request) {
   try {
@@ -29,47 +52,44 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "الرسالة طويلة جدًا. الحد الأقصى 8000 حرف." }, { status: 413 });
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: "أنت NOBI AI، مساعد عملي لصاحب مشاريع صغيرة ومستقل. أجب بالعربية المصرية الواضحة ما لم يطلب المستخدم لغة أخرى. كن مباشرًا، واقعيًا، واقترح خطوات قابلة للتنفيذ بميزانية منخفضة. لا تدّعِ أنك قرأت بيانات أو حسابات أو ملفات لم تُرسل لك في المحادثة. لا تخترع أرقامًا أو نتائج. إذا كانت معلومة ناقصة فاذكر ذلك بوضوح."
-            }]
-          },
-          contents: [{ role: "user", parts: [{ text: message }] }],
-          generationConfig: { temperature: 0.65, maxOutputTokens: 1800 },
-        }),
-        cache: "no-store",
-      }
-    );
+    const first = await generate(PRIMARY_MODEL, apiKey, message);
+    let result = first;
+    let usedModel = PRIMARY_MODEL;
 
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const providerMessage = data?.error?.message;
-      return NextResponse.json({
-        error: providerMessage || "تعذر الوصول إلى Gemini حاليًا. جرّب مرة أخرى بعد قليل."
-      }, { status: response.status === 429 ? 429 : 502 });
+    // Only fail over on provider capacity errors; do not retry quota/auth/configuration errors.
+    if (first.response.status === 503 && FALLBACK_MODEL !== PRIMARY_MODEL) {
+      const fallback = await generate(FALLBACK_MODEL, apiKey, message);
+      result = fallback;
+      usedModel = FALLBACK_MODEL;
     }
 
-    const answer = (data?.candidates?.[0]?.content?.parts ?? [])
+    if (!result.response.ok) {
+      const providerMessage = result.data?.error?.message;
+      const status = [400, 401, 403, 404, 429, 503].includes(result.response.status)
+        ? result.response.status
+        : 502;
+      return NextResponse.json({
+        error: providerMessage || "تعذر الوصول إلى Gemini حاليًا. جرّب مرة أخرى بعد قليل.",
+        providerStatus: result.response.status,
+        model: usedModel,
+      }, { status });
+    }
+
+    const answer = (result.data?.candidates?.[0]?.content?.parts ?? [])
       .map((part: { text?: string }) => part.text ?? "")
       .join("")
       .trim();
 
     if (!answer) {
-      return NextResponse.json({ error: "الموديل لم يرجع إجابة. جرّب صياغة السؤال بشكل مختلف." }, { status: 502 });
+      return NextResponse.json({ error: "الموديل لم يرجع إجابة. جرّب صياغة السؤال بشكل مختلف.", model: usedModel }, { status: 502 });
     }
 
-    return NextResponse.json({ answer, model: MODEL });
+    return NextResponse.json({ answer, model: usedModel });
   } catch (error) {
     console.error("NOBI AI request failed", error);
-    return NextResponse.json({ error: "حصل خطأ غير متوقع أثناء تشغيل المساعد." }, { status: 500 });
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return NextResponse.json({
+      error: timedOut ? "Gemini اتأخر في الرد. جرّب تاني بعد دقيقة." : "حصل خطأ غير متوقع أثناء تشغيل المساعد."
+    }, { status: timedOut ? 504 : 500 });
   }
 }
