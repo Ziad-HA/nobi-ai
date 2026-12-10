@@ -156,7 +156,7 @@ export default function MemoryModule() {
         <label>التفاصيل<textarea required rows={4} value={draft.content} onChange={(event) => setDraft({ ...draft, content: event.target.value })} placeholder="اكتب المعلومة أو القرار بالتفصيل..."/></label>
         <div className="memory-editor-row">
           <label>التصنيف<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}><option value="general">عام</option><option value="project">مشروع</option><option value="decision">قرار</option><option value="preference">تفضيل</option><option value="workflow">طريقة عمل</option><option value="market">السوق</option></select></label>
-          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>\n          <label>وسوم، افصل بينها بفاصلة<input value={draft.tags} onChange={(event) => setDraft({ ...draft, tags: event.target.value })} placeholder="Da3wety, تسعير"/></label>
+          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>\n          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>\n          <label>وسوم، افصل بينها بفاصلة<input value={draft.tags} onChange={(event) => setDraft({ ...draft, tags: event.target.value })} placeholder="Da3wety, تسعير"/></label>
         </div>
         <div className="memory-editor-actions"><button type="button" className="memory-cancel" onClick={() => setShowForm(false)}>إلغاء</button><button className="primary-button" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ في الذاكرة"}</button></div>
       </form>}
@@ -166,7 +166,7 @@ export default function MemoryModule() {
       ) : (
         <div className="memory-list">{visibleItems.map((item) => <article className="memory-card" key={item.id}>
           <div className="memory-card-top"><span className="memory-category">{item.category}</span><span className="memory-date">{new Date(item.updated_at).toLocaleDateString("ar-EG")}</span></div>
-          <h3>{item.title}</h3><p>{item.content}</p>{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}
+          <h3>{item.title}</h3><p>{item.content}</p>{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}
           {!!item.tags.length && <div className="memory-tags">{item.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>}
           <div className="memory-card-actions">
             <button onClick={() => void togglePin(item)} title={item.is_pinned ? "إلغاء التثبيت" : "تثبيت"}><Pin size={14}/>{item.is_pinned ? "مثبتة" : "تثبيت"}</button>
