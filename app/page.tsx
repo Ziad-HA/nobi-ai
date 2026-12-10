@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import AuthStatus from "@/components/auth-status";
 import MemoryModule from "@/components/memory-module";
+import ProjectsModule from "@/components/projects-module";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
@@ -113,7 +114,7 @@ export default function Home() {
         </header>
 
         <div className="page-content">
-          {active === "overview" ? <>
+          {active === "projects" ? <ProjectsModule /> : active === "overview" ? <>
             <section className="welcome-row">
               <div><div className="eyebrow"><span className="eyebrow-line"/> مساحة تحكمك الشخصية</div><h1>صباح الإبداع، <span>نوبي.</span></h1><p>كل مشاريعك ومحتواك وشغلك… في مكان واحد.</p></div>
               <button className="primary-button" onClick={() => setActive("tasks")}><Plus size={17}/> مهمة جديدة</button>
