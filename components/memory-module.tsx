@@ -22,7 +22,7 @@ const emptyDraft = { title: "", content: "", category: "general", tags: "", proj
 export default function MemoryModule() {
   const router = useRouter();
   const [items, setItems] = useState<MemoryItem[]>([]);
-  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
+  const [projects, setProjects] = useState<{ id: string; name: string; projectType: "business" | "portfolio" | "internal" }[]>([]);
   const [draft, setDraft] = useState(emptyDraft);
   const [editing, setEditing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -46,9 +46,9 @@ export default function MemoryModule() {
       router.replace("/login?next=/");
       return;
     }
-    const { data: projectData, error: projectError } = await supabase.from("projects").select("id,name").neq("status", "archived").order("name");
+    const { data: projectData, error: projectError } = await supabase.from("projects").select("id,name,metadata").neq("status", "archived").order("name");
     if (projectError) setError(projectError.message);
-    else setProjects(projectData ?? []);
+    else setProjects((projectData ?? []).map((project) => ({ id: project.id, name: project.name, projectType: project.metadata?.project_type === "portfolio" ? "portfolio" : project.metadata?.project_type === "internal" ? "internal" : "business" })));
     const { data, error: queryError } = await supabase
       .from("memory_items")
       .select("id,title,content,category,tags,is_pinned,created_at,updated_at,project_id")
@@ -173,7 +173,7 @@ export default function MemoryModule() {
       ) : (
         <div className="memory-list">{visibleItems.map((item) => <article className="memory-card" key={item.id}>
           <div className="memory-card-top"><span className="memory-category">{item.category}</span><span className="memory-date">{new Date(item.updated_at).toLocaleDateString("ar-EG")}</span></div>
-          <h3>{item.title}</h3><p>{item.content}</p>{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"}</div>}
+          <h3>{item.title}</h3><p>{item.content}</p>{item.project_id && <div className="memory-linked-project">مشروع: {projects.find((project) => project.id === item.project_id)?.name ?? "مشروع مرتبط"} · {projects.find((project) => project.id === item.project_id)?.projectType === "portfolio" ? "بورتفوليو" : projects.find((project) => project.id === item.project_id)?.projectType === "internal" ? "داخلي" : "بيزنس"}</div>}
           {!!item.tags.length && <div className="memory-tags">{item.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>}
           <div className="memory-card-actions">
             <button onClick={() => void togglePin(item)} title={item.is_pinned ? "إلغاء التثبيت" : "تثبيت"}><Pin size={14}/>{item.is_pinned ? "مثبتة" : "تثبيت"}</button>
