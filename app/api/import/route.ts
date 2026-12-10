@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import JSZip from "jszip";
 import mammoth from "mammoth";
-import * as XLSX from "xlsx";
-import pdfParse from "pdf-parse";
+import ExcelJS from "exceljs";
+import { PDFParse } from "pdf-parse";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -81,17 +81,30 @@ export async function POST(request: Request) {
       sourceType = docs.length ? "chatgpt_export" : "document";
       if (!docs.length) docs = [{ title: fileName, content: JSON.stringify(parsed, null, 2) }];
     } else if (ext === "pdf") {
-      const parsed = await pdfParse(buffer);
-      docs = [{ title: fileName, content: parsed.text }];
+      const parser = new PDFParse({ data: buffer });
+      try {
+        const parsed = await parser.getText();
+        docs = [{ title: fileName, content: parsed.text }];
+      } finally {
+        await parser.destroy();
+      }
     } else if (ext === "docx") {
       const parsed = await mammoth.extractRawText({ buffer });
       docs = [{ title: fileName, content: parsed.value }];
-    } else if (ext === "xlsx" || ext === "xls") {
-      const workbook = XLSX.read(buffer, { type: "buffer" });
-      docs = workbook.SheetNames.map((name) => ({ title: `${fileName} — ${name}`, content: XLSX.utils.sheet_to_csv(workbook.Sheets[name]) }));
+    } else if (ext === "xlsx") {
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(buffer);
+      docs = workbook.worksheets.map((sheet) => {
+        const lines: string[] = [];
+        sheet.eachRow({ includeEmpty: true }, (row) => {
+          const values = (row.values as unknown[]).slice(1).map((value) => value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value));
+          lines.push(values.join(" | "));
+        });
+        return { title: `${fileName} — ${sheet.name}`, content: lines.join("\n") };
+      });
     } else {
       const text = buffer.toString("utf8");
-      if (!["txt", "md", "csv"].includes(ext)) return NextResponse.json({ error: "الصيغ المدعومة: ZIP وJSON وPDF وDOCX وXLSX وXLS وTXT وMD وCSV." }, { status: 415 });
+      if (!["txt", "md", "csv"].includes(ext)) return NextResponse.json({ error: "الصيغ المدعومة: ZIP وJSON وPDF وDOCX وXLSX وTXT وMD وCSV." }, { status: 415 });
       docs = [{ title: fileName, content: text }];
       sourceType = "text_file";
     }

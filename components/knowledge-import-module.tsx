@@ -132,7 +132,7 @@ export default function KnowledgeImportModule() {
     <div className="import-panel">
       <div className="import-icon"><UploadCloud size={24}/></div><h2>أضف ملفاتك إلى ذاكرة NOBI</h2><p>يدعم تصدير ChatGPT بصيغة ZIP أو JSON، بالإضافة إلى TXT وMarkdown وCSV وPDF وWord وExcel.</p>
       <label className="import-project-label">اربط الملفات بمشروع (اختياري)<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
-      <label className="import-file-button"><input type="file" accept=".zip,.json,.txt,.md,.csv,.pdf,.docx,.xlsx,.xls" onChange={upload} disabled={uploading}/>{uploading ? <><LoaderCircle size={17} className="spin"/> جارٍ قراءة الملف وحفظه...</> : <><FileArchive size={17}/> اختر ملفًا للاستيراد</>}</label>
+      <label className="import-file-button"><input type="file" accept=".zip,.json,.txt,.md,.csv,.pdf,.docx,.xlsx" onChange={upload} disabled={uploading}/>{uploading ? <><LoaderCircle size={17} className="spin"/> جارٍ قراءة الملف وحفظه...</> : <><FileArchive size={17}/> اختر ملفًا للاستيراد</>}</label>
       <small>ملف ZIP يُقرأ داخل المتصفح دون حد رفع الخادم؛ باقي الملفات حتى 4 ميجابايت. يمكنك حذف المستندات لاحقًا.</small>
     </div>
     {message && <div className="memory-success">{message}</div>}{error && <div className="memory-error">{error}</div>}
