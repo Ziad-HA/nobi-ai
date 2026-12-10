@@ -30,9 +30,10 @@ export async function POST(request: Request) {
       : docsSearchResult;
     if (docsResult.error) throw docsResult.error;
     const terms = question.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((term) => term.length > 2 && !stop.has(term)).slice(0, 16);
+    const documentRows = (docsResult.data ?? []) as { title: string; content_text: string; source_name: string | null; source_type: string }[];
     const sources: Source[] = [
       ...(memoryResult.data ?? []).map((row) => ({ title: row.title, content: `${row.content}\nالتصنيف: ${row.category}\nالوسوم: ${(row.tags ?? []).join(", ")}`, type: "ذاكرة" })),
-      ...(docsResult.data ?? []).map((row) => ({ title: row.title, content: row.content_text, type: row.source_name || row.source_type })),
+      ...documentRows.map((row) => ({ title: row.title, content: row.content_text, type: row.source_name || row.source_type })),
       ...(projectsResult.data ?? []).map((row) => ({ title: `مشروع: ${row.name}`, content: `${row.description ?? ""}\nالحالة: ${row.status}`, type: "مشروع" })),
     ];
     const ranked = sources.map((source) => ({ ...source, score: score(source.title + " " + source.content, terms) })).filter((source) => source.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);

@@ -98,13 +98,19 @@ export default function KnowledgeImportModule() {
       return;
     }
     setUploading(true); setError(""); setMessage("");
-    const form = new FormData();
-    form.append("file", file);
-    if (projectId) form.append("project_id", projectId);
     try {
-      const response = await fetch("/api/import", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "تعذر استيراد الملف.");
+      let result: { imported: number; skipped: number };
+      if (file.name.toLowerCase().endsWith(".zip")) {
+        result = await importChatGPTZip(file, projectId);
+      } else {
+        const form = new FormData();
+        form.append("file", file);
+        if (projectId) form.append("project_id", projectId);
+        const response = await fetch("/api/import", { method: "POST", body: form });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "تعذر استيراد الملف.");
+        result = data;
+      }
       setMessage(`تم استيراد ${result.imported} جزء/محادثة، وتجاوز ${result.skipped} مكرر.`);
       await load();
     } catch (err) {
@@ -127,7 +133,7 @@ export default function KnowledgeImportModule() {
       <div className="import-icon"><UploadCloud size={24}/></div><h2>أضف ملفاتك إلى ذاكرة NOBI</h2><p>يدعم تصدير ChatGPT بصيغة ZIP أو JSON، بالإضافة إلى TXT وMarkdown وCSV وPDF وWord وExcel.</p>
       <label className="import-project-label">اربط الملفات بمشروع (اختياري)<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
       <label className="import-file-button"><input type="file" accept=".zip,.json,.txt,.md,.csv,.pdf,.docx,.xlsx,.xls" onChange={upload} disabled={uploading}/>{uploading ? <><LoaderCircle size={17} className="spin"/> جارٍ قراءة الملف وحفظه...</> : <><FileArchive size={17}/> اختر ملفًا للاستيراد</>}</label>
-      <small>الحد الحالي 4 ميجابايت لكل ملف. يتم حفظ المستندات في حسابك فقط، ويمكن حذفها لاحقًا.</small>
+      <small>ملف ZIP يُقرأ داخل المتصفح دون حد رفع الخادم؛ باقي الملفات حتى 4 ميجابايت. يمكنك حذف المستندات لاحقًا.</small>
     </div>
     {message && <div className="memory-success">{message}</div>}{error && <div className="memory-error">{error}</div>}
     <div className="memory-toolbar"><label className="memory-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث في الملفات المستوردة..."/></label><span className="memory-count">{visible.length} مستند</span></div>

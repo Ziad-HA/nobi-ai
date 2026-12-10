@@ -11,7 +11,7 @@ import KnowledgeImportModule from "@/components/knowledge-import-module";
 import SettingsModule from "@/components/settings-module";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
-  Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
+  Check, ChevronLeft, CircleHelp, Code2, Command, FileText,
   Film, Gauge, Github, Globe2, LayoutDashboard, Menu, MessageCircle,
   Plus, Search, Settings2, ShieldCheck, Sparkles, Target, Users,
   Video, Workflow, X, Zap
