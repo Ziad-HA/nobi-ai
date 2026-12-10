@@ -19,12 +19,15 @@ export async function POST(request: Request) {
     const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "سجّل الدخول أولًا." }, { status: 401 });
-    const [memoryResult, docsResult, projectsResult] = await Promise.all([
+    const [memoryResult, docsSearchResult, projectsResult] = await Promise.all([
       supabase.from("memory_items").select("title,content,category,tags,project_id").is("archived_at", null).order("is_pinned", { ascending: false }).limit(100),
-      supabase.from("knowledge_documents").select("title,content_text,source_name,project_id,source_type").order("created_at", { ascending: false }).limit(80),
+      supabase.rpc("search_knowledge_documents", { search_query: question, max_results: 20 }),
       supabase.from("projects").select("id,name,description,status").neq("status", "archived").limit(50),
     ]);
     if (memoryResult.error) throw memoryResult.error;
+    const docsResult = docsSearchResult.error
+      ? await supabase.from("knowledge_documents").select("title,content_text,source_name,project_id,source_type").order("created_at", { ascending: false }).limit(80)
+      : docsSearchResult;
     if (docsResult.error) throw docsResult.error;
     const terms = question.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((term) => term.length > 2 && !stop.has(term)).slice(0, 16);
     const sources: Source[] = [
