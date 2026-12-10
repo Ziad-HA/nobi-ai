@@ -13,7 +13,7 @@ import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Code2, Command, FileText,
   Film, Gauge, Github, Globe2, LayoutDashboard, Menu, MessageCircle,
-  Plus, Search, Settings2, ShieldCheck, Sparkles, Target, Users,
+  Plus, Search, Settings2, ShieldCheck, Sparkles, Target,
   Video, Workflow, X, Zap
 } from "lucide-react";
 
@@ -202,6 +202,6 @@ function ModulePlaceholder({ active, label, onBack }: { active: string; label: s
     portfolio: "تحديث البورتفوليو من المشاريع والإنجازات التي توافق على نشرها.",
     settings: "إدارة الحسابات والصلاحيات والنسخ الاحتياطية وحدود الاستخدام.",
   };
-  const Icon = active === "memory" ? Bot : active === "video" ? Film : active === "developer" ? Code2 : active === "inbox" ? MessageCircle : active === "projects" ? BriefcaseBusiness : Gauge;
+  const Icon = active === "memory" ? Brain : active === "video" ? Film : active === "developer" ? Code2 : active === "inbox" ? MessageCircle : active === "projects" ? BriefcaseBusiness : Gauge;
   return <div className="placeholder-wrap"><div className="placeholder-card"><div className="placeholder-icon"><Icon size={28}/></div><span className="eyebrow">قريبًا في NOBI AI</span><h1>{label}</h1><p>{descriptions[active] ?? "الموديول ده هيتضاف في المراحل الجاية من البناء."}</p><div className="placeholder-status"><span/> تم تجهيز مكان الموديول في الخطة</div><button className="primary-button" onClick={onBack}><ChevronLeft size={16}/> العودة للرئيسية</button></div></div>;
 }
