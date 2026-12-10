@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NOBI AI — Command Center",
-  description: "Your personal AI operating system for business, content, and projects.",
+  title: "NOBI AI — مساحة عمل مستقلة",
+  description: "مساحة شخصية بسيطة لإدارة المشاريع والمهام والذاكرة لرواد الأعمال المستقلين.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
