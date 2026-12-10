@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import type { ComponentProps } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
-  Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, BriefcaseBusiness,
+  Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
   Film, Gauge, Github, Globe2, LayoutDashboard, Menu, MessageCircle,
   Plus, Search, Settings2, ShieldCheck, Sparkles, Target, Users,
   Video, Workflow, X, Zap
 } from "lucide-react";
 
-type NavItem = { label: string; icon: typeof LayoutDashboard; key: string };
+type NavItem = { label: string; icon: LucideIcon; key: string };
 
 const navGroups: { title: string; items: NavItem[] }[] = [
   { title: "مساحة العمل", items: [
@@ -19,7 +19,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     { label: "مركز المهام", icon: Check, key: "tasks" },
   ]},
   { title: "الذكاء والمحتوى", items: [
-    { label: "الذاكرة الذكية", icon: BrainIcon, key: "memory" },
+    { label: "الذاكرة الذكية", icon: Brain, key: "memory" },
     { label: "مصنع الفيديو", icon: Film, key: "video" },
     { label: "إدارة السوشيال", icon: Globe2, key: "social" },
     { label: "صندوق العملاء", icon: MessageCircle, key: "inbox" },
@@ -31,9 +31,6 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   ]},
 ];
 
-function BrainIcon(props: ComponentProps<typeof Bot>) {
-  return <Bot {...props} />;
-}
 
 const projects = [
   { name: "Da3wety", category: "منصة دعوات إلكترونية", status: "نشط", color: "rose", initials: "D" },
@@ -160,7 +157,7 @@ export default function Home() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, note, tone }: { icon: typeof Activity; label: string; value: string; note: string; tone: string }) {
+function StatCard({ icon: Icon, label, value, note, tone }: { icon: LucideIcon; label: string; value: string; note: string; tone: string }) {
   return <div className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={19}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div><div className="stat-note">{note}</div></div>;
 }
 
