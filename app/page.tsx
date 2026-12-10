@@ -78,6 +78,7 @@ export default function Home() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if (!cancelled) setDashboardLoading(false); return; }
+      await fetch("/api/workspace/initialize", { method: "POST" });
       const [projectResult, taskResult] = await Promise.all([
         supabase.from("projects").select("name,category,status,color").order("created_at", { ascending: false }),
         supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "done"),

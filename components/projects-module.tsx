@@ -44,6 +44,7 @@ export default function ProjectsModule() {
       router.replace("/login?next=/");
       return;
     }
+    await fetch("/api/workspace/initialize", { method: "POST" });
     const { data, error: queryError } = await supabase.from("projects")
       .select("id,name,slug,description,category,status,color,created_at")
       .order("created_at", { ascending: false });
