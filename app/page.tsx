@@ -26,8 +26,8 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     { label: "المشاريع", icon: BriefcaseBusiness, key: "projects" },
     { label: "مركز المهام", icon: Check, key: "tasks" },
   ]},
-  { title: "الذكاء والمحتوى", items: [
-    { label: "الذاكرة الذكية", icon: Brain, key: "memory" },
+  { title: "المعرفة والمحتوى", items: [
+    { label: "مركز الذاكرة", icon: Brain, key: "memory" },
     { label: "استيراد المعرفة", icon: FileText, key: "import" },
     { label: "مصنع الفيديو", icon: Film, key: "video" },
     { label: "إدارة السوشيال", icon: Globe2, key: "social" },
