@@ -93,11 +93,12 @@ export async function POST(request: Request) {
       docs = [{ title: fileName, content: parsed.value }];
     } else if (ext === "xlsx") {
       const workbook = new ExcelJS.Workbook();
-      await workbook.xlsx.load(buffer);
+      const excelData = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
+      await workbook.xlsx.load(excelData);
       docs = workbook.worksheets.map((sheet) => {
         const lines: string[] = [];
         sheet.eachRow({ includeEmpty: true }, (row) => {
-          const values = (row.values as unknown[]).slice(1).map((value) => value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value));
+          const values = (row.values as unknown as unknown[]).slice(1).map((value) => value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value));
           lines.push(values.join(" | "));
         });
         return { title: `${fileName} — ${sheet.name}`, content: lines.join("\n") };
