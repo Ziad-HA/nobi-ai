@@ -141,7 +141,7 @@ export default function MemoryModule() {
   return (
     <section className="memory-module">
       <div className="memory-heading">
-        <div><div className="eyebrow"><span className="eyebrow-line"/> MEMORY CORE</div><h1>الذاكرة الذكية</h1><p>معلوماتك وقراراتك محفوظة بمصدرها، وتحت سيطرتك.</p></div>
+        <div><div className="eyebrow"><span className="eyebrow-line"/> MEMORY CORE</div><h1>مركز الذاكرة</h1><p>معلوماتك وقراراتك محفوظة بمصدرها، وتحت سيطرتك.</p></div>
         <button className="primary-button" onClick={startNew}><Plus size={16}/> معلومة جديدة</button>
       </div>
 
@@ -162,7 +162,7 @@ export default function MemoryModule() {
         <label>التفاصيل<textarea required rows={4} value={draft.content} onChange={(event) => setDraft({ ...draft, content: event.target.value })} placeholder="اكتب المعلومة أو القرار بالتفصيل..."/></label>
         <div className="memory-editor-row">
           <label>التصنيف<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}><option value="general">عام</option><option value="project">مشروع</option><option value="decision">قرار</option><option value="preference">تفضيل</option><option value="workflow">طريقة عمل</option><option value="market">السوق</option></select></label>
-          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+          <label>المشروع المرتبط<select value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })}><option value="">بدون مشروع</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name} — {project.projectType === "business" ? "بيزنس" : project.projectType === "portfolio" ? "بورتفوليو" : "داخلي"}</option>)}</select></label>
           <label>وسوم، افصل بينها بفاصلة<input value={draft.tags} onChange={(event) => setDraft({ ...draft, tags: event.target.value })} placeholder="Da3wety, تسعير"/></label>
         </div>
         <div className="memory-editor-actions"><button type="button" className="memory-cancel" onClick={() => setShowForm(false)}>إلغاء</button><button className="primary-button" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ في الذاكرة"}</button></div>
