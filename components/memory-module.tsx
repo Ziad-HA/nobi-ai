@@ -129,9 +129,9 @@ export default function MemoryModule() {
   }
 
   async function deleteMemory(id: string) {
-    if (!window.confirm("حذف المعلومة نهائيًا؟")) return;
+    if (!window.confirm("نقل المعلومة إلى سلة المحذوفات؟")) return;
     const supabase = createClient();
-    const { error: deleteError } = await supabase.from("memory_items").delete().eq("id", id);
+    const { error: deleteError } = await supabase.from("memory_items").update({ deleted_at: new Date().toISOString() }).eq("id", id);
     if (deleteError) setError(deleteError.message);
     else await loadMemories();
   }

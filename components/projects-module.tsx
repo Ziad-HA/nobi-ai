@@ -47,7 +47,7 @@ export default function ProjectsModule() {
     }
     await fetch("/api/workspace/initialize", { method: "POST" });
     const { data, error: queryError } = await supabase.from("projects")
-      .select("id,name,slug,description,category,metadata,status,color,created_at")
+      .select("id,name,slug,description,category,metadata,status,color,created_at").is("deleted_at", null)
       .order("created_at", { ascending: false });
     if (queryError) setError(queryError.message);
     else setProjects((data ?? []) as Project[]);
@@ -157,7 +157,7 @@ export default function ProjectsModule() {
         <div className="project-manager-top"><div className={`project-manager-mark ${project.color ?? "violet"}`}>{project.name.slice(0, 1).toUpperCase()}</div><span className={`project-status ${project.status === "active" ? "is-active" : ""}`}>{project.status === "active" ? "نشط" : project.status === "paused" ? "متوقف مؤقتًا" : "مؤرشف"}</span></div>
         <h3>{project.name}</h3><p>{project.description || "مفيش وصف مضاف للمشروع لسه."}</p>
         <div className="project-manager-meta"><span>{project.category ?? "عام"}</span><span>{project.metadata?.project_type === "portfolio" ? "بورتفوليو" : project.metadata?.project_type === "internal" ? "داخلي" : "بيزنس"}</span><span>أُنشئ {new Date(project.created_at).toLocaleDateString("ar-EG")}</span></div>
-        <div className="memory-card-actions"><button onClick={() => editProject(project)}><Pencil size={14}/> تعديل</button>{project.status !== "archived" && <button onClick={() => void archiveProject(project)}><Archive size={14}/> أرشفة</button>}</div>
+        <div className="memory-card-actions"><button onClick={() => editProject(project)}><Pencil size={14}/> تعديل</button>{project.status !== "archived" && <button onClick={() => void archiveProject(project)}><Archive size={14}/> أرشفة</button>}<button className="memory-delete" onClick={async()=>{if(!window.confirm("نقل المشروع لسلة المحذوفات؟"))return;const {error}=await createClient().from("projects").update({deleted_at:new Date().toISOString()}).eq("id",project.id);if(error)setError(error.message);else await loadProjects();}}><Trash2 size={14}/> حذف</button></div>
       </article>)}</div>}
     </section>
   );

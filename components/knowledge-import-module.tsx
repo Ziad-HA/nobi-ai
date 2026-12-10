@@ -78,7 +78,7 @@ export default function KnowledgeImportModule() {
     if (!user) { router.replace("/login?next=/"); return; }
     const [p, d] = await Promise.all([
       supabase.from("projects").select("id,name,metadata").neq("status", "archived").order("name"),
-      supabase.from("knowledge_documents").select("id,title,source_name,source_type,created_at,project_id").order("created_at", { ascending: false }).limit(100),
+      supabase.from("knowledge_documents").select("id,title,source_name,source_type,created_at,project_id").is("deleted_at", null).order("created_at", { ascending: false }).limit(100),
     ]);
     if (p.error) setError(p.error.message);
     else setProjects((p.data ?? []).map((project) => ({ id: project.id, name: project.name, projectType: project.metadata?.project_type === "portfolio" ? "portfolio" : project.metadata?.project_type === "internal" ? "internal" : "business" })));
@@ -119,8 +119,8 @@ export default function KnowledgeImportModule() {
   }
 
   async function remove(id: string) {
-    if (!window.confirm("حذف المستند المستورد؟")) return;
-    const { error: deleteError } = await createClient().from("knowledge_documents").delete().eq("id", id);
+    if (!window.confirm("نقل المستند إلى سلة المحذوفات؟")) return;
+    const { error: deleteError } = await createClient().from("knowledge_documents").update({ deleted_at: new Date().toISOString() }).eq("id", id);
     if (deleteError) setError(deleteError.message);
     else await load();
   }
