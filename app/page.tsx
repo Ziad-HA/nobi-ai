@@ -5,6 +5,9 @@ import type { LucideIcon } from "lucide-react";
 import AuthStatus from "@/components/auth-status";
 import MemoryModule from "@/components/memory-module";
 import ProjectsModule from "@/components/projects-module";
+import TasksModule from "@/components/tasks-module";
+import AssistantModule from "@/components/assistant-module";
+import KnowledgeImportModule from "@/components/knowledge-import-module";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
@@ -23,6 +26,8 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   ]},
   { title: "الذكاء والمحتوى", items: [
     { label: "الذاكرة الذكية", icon: Brain, key: "memory" },
+    { label: "المساعد الذكي", icon: Bot, key: "assistant" },
+    { label: "استيراد المعرفة", icon: FileText, key: "import" },
     { label: "مصنع الفيديو", icon: Film, key: "video" },
     { label: "إدارة السوشيال", icon: Globe2, key: "social" },
     { label: "صندوق العملاء", icon: MessageCircle, key: "inbox" },
@@ -39,7 +44,7 @@ const projects = [
   { name: "Da3wety", category: "منصة دعوات إلكترونية", status: "نشط", color: "rose", initials: "D" },
   { name: "Albeen", category: "تجربة كروت ومناسبات", status: "نشط", color: "violet", initials: "A" },
   { name: "STREET", category: "متجر إلكتروني", status: "قيد التطوير", color: "amber", initials: "S" },
-  { name: "UNSEEN", category: "براند ملابس ومتجر أزياء", status: "قيد التطوير", color: "blue", initials: "U" },
+  { name: "UNSEEN", category: "تجربة سيارات فائقة الفخامة", status: "قيد التطوير", color: "blue", initials: "U" },
 ];
 
 const integrations = [
@@ -114,7 +119,7 @@ export default function Home() {
         </header>
 
         <div className="page-content">
-          {active === "projects" ? <ProjectsModule /> : active === "overview" ? <>
+          {active === "projects" ? <ProjectsModule /> : active === "tasks" ? <TasksModule /> : active === "assistant" ? <AssistantModule /> : active === "import" ? <KnowledgeImportModule /> : active === "overview" ? <>
             <section className="welcome-row">
               <div><div className="eyebrow"><span className="eyebrow-line"/> مساحة تحكمك الشخصية</div><h1>صباح الإبداع، <span>نوبي.</span></h1><p>كل مشاريعك ومحتواك وشغلك… في مكان واحد.</p></div>
               <button className="primary-button" onClick={() => setActive("tasks")}><Plus size={17}/> مهمة جديدة</button>
