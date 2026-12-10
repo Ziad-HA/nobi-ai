@@ -2,7 +2,7 @@ name: NOBI AI CI
 
 on:
   push:
-    branches: [main, feat/supabase-memory-core]
+    branches: [main, feat/indie-hacker-workspace, feat/supabase-memory-core]
   pull_request:
     branches: [main]
 

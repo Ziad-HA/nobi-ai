@@ -9,6 +9,7 @@ import ProjectsModule from "@/components/projects-module";
 import TasksModule from "@/components/tasks-module";
 import KnowledgeImportModule from "@/components/knowledge-import-module";
 import SettingsModule from "@/components/settings-module";
+import WorkspaceTools from "@/components/workspace-tools";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Code2, Command, FileText,
@@ -153,6 +154,8 @@ export default function Home() {
               <StatCard icon={Workflow} label="المهام المفتوحة" value={dashboardLoading ? "—" : String(openTasks).padStart(2, "0")} note="المهام غير المكتملة" tone="pink"/>
               <StatCard icon={Gauge} label="مشاريع داخلية" value={dashboardLoading ? "—" : String(workspaceProjects.filter((project) => project.projectType === "internal").length).padStart(2, "0")} note="NOBI AI" tone="orange"/>
             </div>
+
+            <WorkspaceTools />
 
             <div className="content-grid">
               <section className="panel projects-panel">
