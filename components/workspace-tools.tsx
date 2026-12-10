@@ -56,7 +56,7 @@ export default function WorkspaceTools({ onNavigate }: { onNavigate: (key: strin
     setQuery(value);
     if (value.trim().length < 2) { setResults([]); return; }
     setSearching(true); setError("");
-    const term = value.trim().replace(/[%_]/g, " ");
+    const term = value.trim().replace(/[%,_()]/g, " ").replace(/\s+/g, " ");
     const supabase = createClient();
     const [p,t,m,k] = await Promise.all([
       supabase.from("projects").select("id,name,description").is("deleted_at",null).or(`name.ilike.%${term}%,description.ilike.%${term}%`).limit(5),
