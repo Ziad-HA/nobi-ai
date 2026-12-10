@@ -8,6 +8,7 @@ import ProjectsModule from "@/components/projects-module";
 import TasksModule from "@/components/tasks-module";
 import AssistantModule from "@/components/assistant-module";
 import KnowledgeImportModule from "@/components/knowledge-import-module";
+import SettingsModule from "@/components/settings-module";
 import {
   Activity, ArrowDownLeft, ArrowUpLeft, Bell, Bot, Brain, BriefcaseBusiness,
   Check, ChevronLeft, CircleHelp, Clock3, Code2, Command, FileText,
@@ -119,7 +120,7 @@ export default function Home() {
         </header>
 
         <div className="page-content">
-          {active === "projects" ? <ProjectsModule /> : active === "tasks" ? <TasksModule /> : active === "assistant" ? <AssistantModule /> : active === "import" ? <KnowledgeImportModule /> : active === "overview" ? <>
+          {active === "projects" ? <ProjectsModule /> : active === "tasks" ? <TasksModule /> : active === "assistant" ? <AssistantModule /> : active === "import" ? <KnowledgeImportModule /> : active === "settings" ? <SettingsModule /> : active === "overview" ? <>
             <section className="welcome-row">
               <div><div className="eyebrow"><span className="eyebrow-line"/> مساحة تحكمك الشخصية</div><h1>صباح الإبداع، <span>نوبي.</span></h1><p>كل مشاريعك ومحتواك وشغلك… في مكان واحد.</p></div>
               <button className="primary-button" onClick={() => setActive("tasks")}><Plus size={17}/> مهمة جديدة</button>
