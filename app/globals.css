@@ -260,5 +260,5 @@ html,body{background:var(--bg)}
 .video-creator-actions{display:flex;gap:6px;flex-wrap:wrap}
 .video-creator-actions button{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#ffffff08;color:#c6b8ff;font-size:8px}
 .video-creator-actions button:disabled{opacity:.5}
-.video-creator-output pre{margin:0;padding:16px;color:#c5cede;font:10px/2.1 inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto}
+.video-creator-output pre{margin:0;padding:16px;color:#c5cede;font:inherit;font-size:10px;line-height:2.1;white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto}
 @media(max-width:700px){.video-creator{padding:13px}.video-creator-heading{align-items:flex-start;flex-wrap:wrap}.video-creator-tag{margin-right:auto}.video-creator-output-head{align-items:flex-start;flex-direction:column}.video-creator-actions{width:100%}.video-creator-actions button{flex:1;justify-content:center}}
